@@ -7,11 +7,9 @@
     transform $medium-animation,
     box-shadow $medium-animation;
 
-  &:hover,
-  &:focus-visible {
+  @include hover {
     transform: translateY(-6px);
     box-shadow: 0 12px 32px rgba($color-bg-base, 0.4);
-    outline: none;
 
     .overlay {
       opacity: 1;
@@ -19,6 +17,16 @@
 
     .image {
       transform: scale(1.05);
+    }
+  }
+
+  &:focus-visible {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 32px rgba($color-bg-base, 0.4);
+    outline: none;
+
+    .overlay {
+      opacity: 1;
     }
   }
 

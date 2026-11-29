@@ -57,6 +57,23 @@
   }
 }
 
+/// Hover styles, applied only where a real pointer can hover.
+///
+/// Use this instead of a bare `&:hover`. On iOS an unguarded hover rule breaks
+/// tapping: WebKit sends a synthetic mousemove to the tapped element, and if
+/// that changes what is rendered — a card lifting, an overlay fading in — it
+/// reads the tap as a hover, cancels the click, and the element needs to be
+/// tapped again. Transitions make it worse, since the rendering keeps changing
+/// for as long as they run. Guarding on (hover: hover) removes the rules from
+/// touch devices entirely, so a tap is only ever a tap.
+@mixin hover {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
 @mixin linkMargin {
   margin-left: $link-padding;
   margin-right: $link-padding;

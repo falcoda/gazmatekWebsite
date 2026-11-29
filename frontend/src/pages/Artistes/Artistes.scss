@@ -64,6 +64,14 @@
         padding-top: $padding-xs;
         padding-bottom: $padding-xs;
         margin-bottom: 20px;
+        // Give the bar its own compositing layer. Without it the background is
+        // re-rastered on the main thread while the compositor is already
+        // scrolling, so a card image showed through for a frame or two.
+        will-change: transform;
+        // Bleed the background past the container's side padding, so no card
+        // edge is visible in the gutters beside the bar.
+        box-shadow: -$padding-md 0 0 $primary-color,
+          $padding-md 0 0 $primary-color;
       }
 
       @include maxScreen($breakpoint-sm) {

@@ -36,6 +36,21 @@ const Artistes: React.FC = () => {
     );
   }, [searchQuery]);
 
+  const entranceContextRef = useRef<gsap.Context | null>(null);
+  const previousFilteredRef = useRef(filteredArtists);
+
+  // Card entrance animation, set up once for the initial grid.
+  //
+  // It must never replay while someone is using the search field. It used to
+  // re-run on every filter change, fading all ~40 cards back in from opacity 0
+  // in a single ~4s stagger. On iOS, WebKit reads a tap that lands while
+  // content is becoming visible as a hover and drops the click, so after
+  // clearing the search with the x the field took three taps before the
+  // keyboard opened. Batching per viewport also keeps each animation short:
+  // only the cards that scroll in together fade in, not the whole grid.
+  //
+  // Scoped to this grid on purpose: killing every ScrollTrigger would also
+  // disable the scroll animations owned by other components.
   useEffect(() => {
     const grid = gridRef.current;
 
@@ -47,30 +62,42 @@ const Artistes: React.FC = () => {
 
     if (reduceMotion) return;
 
-    // Scoped to this grid on purpose: the cleanup used to call
-    // ScrollTrigger.getAll().kill(), which also killed the triggers owned by
-    // other components, so every keystroke in the search field silently
-    // disabled the rest of the page's scroll animations.
     const context = gsap.context(() => {
-      gsap.fromTo(
-        ".artistCard",
-        { y: 60, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.08,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: grid,
-            start: "top 85%",
-            once: true,
-          },
-        },
-      );
+      const cards = gsap.utils.toArray<HTMLElement>(".artistCard");
+
+      gsap.set(cards, { y: 60, opacity: 0 });
+
+      ScrollTrigger.batch(cards, {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.08,
+            ease: "power2.out",
+            overwrite: true,
+          }),
+      });
     }, grid);
 
-    return () => context.revert();
+    entranceContextRef.current = context;
+
+    return () => {
+      context.revert();
+      entranceContextRef.current = null;
+    };
+  }, []);
+
+  // The first search ends the entrance animation for good: every card is
+  // shown as is, so nothing fades in under the next tap, and no card that
+  // moved up in the filtered grid is left hidden behind a stale trigger.
+  useEffect(() => {
+    if (previousFilteredRef.current === filteredArtists) return;
+
+    previousFilteredRef.current = filteredArtists;
+    entranceContextRef.current?.revert();
   }, [filteredArtists]);
 
   return (

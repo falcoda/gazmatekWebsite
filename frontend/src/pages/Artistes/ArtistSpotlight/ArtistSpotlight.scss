@@ -43,10 +43,12 @@
       border-color $medium-animation,
       color $medium-animation;
 
-    &:hover:not(.arrowDisabled) {
-      background: rgba($blue-color, 0.12);
-      border-color: $blue-color;
-      color: $blue-color;
+    @include hover {
+      &:not(.arrowDisabled) {
+        background: rgba($blue-color, 0.12);
+        border-color: $blue-color;
+        color: $blue-color;
+      }
     }
 
     &.arrowDisabled {
@@ -97,7 +99,7 @@
       border-color $medium-animation,
       transform $medium-animation;
 
-    &:hover {
+    @include hover {
       border-color: $blue-color;
       transform: translateY(-4px);
 
