@@ -20,6 +20,11 @@ import fuzzeyPortraitPhoto from "@/assets/img/artists/fuzzey/fuzzey-portrait.jpg
 import kemikalCrowPhoto from "@/assets/img/artists/kemical-crow.jpg";
 import kromozomPhoto from "@/assets/img/artists/kromozom.jpg";
 import lemmaPhoto from "@/assets/img/artists/lemma.jpg";
+import mayaGoraGallery01 from "@/assets/img/artists/maya-gora/maya-gora-01.jpg";
+import mayaGoraGallery02 from "@/assets/img/artists/maya-gora/maya-gora-02.jpg";
+import mayaGoraGallery03 from "@/assets/img/artists/maya-gora/maya-gora-03.jpg";
+import mayaGoraGallery04 from "@/assets/img/artists/maya-gora/maya-gora-04.jpg";
+import mayaGoraPortraitPhoto from "@/assets/img/artists/maya-gora/maya-gora-portrait.jpg";
 import mevenPhoto from "@/assets/img/artists/meven.jpg";
 import minopolskaPhoto from "@/assets/img/artists/minopolska.jpg";
 import mixsajPhoto from "@/assets/img/artists/mixsaj.jpg";
@@ -33,6 +38,9 @@ import nxGallery04 from "@/assets/img/artists/n-x/n-x-04.jpg";
 import nxPortraitPhoto from "@/assets/img/artists/n-x/n-x-portrait.jpg";
 import nocidPhoto from "@/assets/img/artists/nocid.jpg";
 import olibriumPhoto from "@/assets/img/artists/olibrius.jpg";
+import r0b1Gallery01 from "@/assets/img/artists/r0b1/r0b1-01.jpg";
+import r0b1Gallery02 from "@/assets/img/artists/r0b1/r0b1-02.jpg";
+import r0b1PortraitPhoto from "@/assets/img/artists/r0b1/r0b1-portrait.jpg";
 import raikPhoto from "@/assets/img/artists/raik.jpg";
 import rkProjectPhoto from "@/assets/img/artists/rk-project.jpg";
 import samePhoto from "@/assets/img/artists/same.jpg";
@@ -44,6 +52,7 @@ import staterakPhoto from "@/assets/img/artists/staterak.jpg";
 import suarezPhoto from "@/assets/img/artists/suarez.jpg";
 import tekiapyMobitekkPhoto from "@/assets/img/artists/tekiapy-mobitekk.jpg";
 import terapeutekPhoto from "@/assets/img/artists/terapeutek.jpg";
+import tomazPhoto from "@/assets/img/artists/tomaz.jpg";
 import toxybluePhoto from "@/assets/img/artists/toxyblue.jpg";
 import vizitor23Photo from "@/assets/img/artists/vizitor23.jpg";
 import zetro23Photo from "@/assets/img/artists/zetro23.jpg";
@@ -565,6 +574,51 @@ export const ARTISTS: ArtistProfile[] = [
     status: "needs-cleanup",
   },
 
+  // ── Maya Gora ─────────────────────────────────────────────────────────────
+  {
+    id: "maya-gora",
+    slug: "maya-gora",
+    name: "MAYA GORA",
+    isResident: true,
+    gender: "f",
+    styles: ["Hybrid Tekno", "Acid", "Mentalcore"],
+    images: {
+      portrait: mayaGoraPortraitPhoto,
+      gallery: [
+        mayaGoraPortraitPhoto,
+        mayaGoraGallery01,
+        mayaGoraGallery02,
+        mayaGoraGallery03,
+        mayaGoraGallery04,
+      ],
+    },
+    links: {
+      soundcloud: "https://soundcloud.com/mayagora",
+      instagram: "https://www.instagram.com/maya_gora__/",
+      facebook: "https://www.facebook.com/profile.php?id=100088163020295",
+      website: "https://linktr.ee/Maya_gora",
+    },
+    bio: {
+      short: {
+        fr: "DJ, productrice et live act basée à Paris, Maya Gora explore la Tekno hybride, l'Acid et le Mentalcore comme un rituel. Passée par Elektric Park, le New Rave Festival ou Flow to the Core en Turquie, elle a partagé l'affiche avec Manu le Malin, Radium ou Acidpach.",
+        en: "Paris-based DJ, producer and live act, Maya Gora explores Hybrid Tekno, Acid and Mentalcore as a ritual. Having played Elektric Park, New Rave Festival and Flow to the Core in Turkey, she has shared the bill with Manu le Malin, Radium and Acidpach.",
+      },
+      full: {
+        fr: "Maya Gora explore la Tekno comme un royaume invisible et mystérieux. Chaque performance devient un rituel : les kicks résonnent comme des battements de cœur vitaux, l'acid se mue en incantation, et des voix mystiques ouvrent les portes de dimensions mentales inexplorées.\nSur scène, elle ne se contente pas de jouer : elle invoque.\nEn tant que productrice, chacune de ses compositions reflète son monde intérieur : intense, émotionnel et profondément ancré dans son vécu. Son prochain live Tekno/Mentalcore promet une immersion totale, en parfait équilibre entre violence cathartique et cérémonie sonore.\nPerfectionniste guidée par la passion, Maya Gora puise dans l'ombre pour révéler la lumière. Elle ne se contente pas de faire danser : elle bouscule, elle transforme et elle offre un voyage où l'on se perd pour mieux se retrouver.\nUne expérience intense dont personne ne ressort indemne.\nElle a joué aux côtés de Manu le Malin, Radium, Acidpach, Le Bard ou Neurotribe, partout en France, en Espagne (Le Rachdingue) et en Turquie, ainsi que sur des festivals comme Elektric Park, New Rave Festival, Dia de la Bambocha, Flow to the Core ou Invaders. Ses productions sont signées sur UNSR, UFO et Take Hit.",
+        en: "Maya Gora explores Tekno as an invisible and mysterious realm. Every performance becomes a ritual: the kicks resonate like vital heartbeats, the acid morphs into an incantation, and mystic voices open gateways to unexplored mental dimensions.\nOn stage, she doesn't just play: she invokes.\nAs a producer, each of her compositions mirrors her inner world: intense, emotional and deeply rooted in her lived experience. Her upcoming Tekno/Mentalcore live set promises total immersion, striking the perfect balance between cathartic violence and a sonic ceremony.\nA perfectionist driven by passion, Maya Gora draws from the shadows to reveal the light. She does more than make people dance: she unsettles, she transforms and she offers a journey where one gets lost only to truly find oneself.\nAn intense experience from which no one emerges unscathed.\nShe has played alongside Manu le Malin, Radium, Acidpach, Le Bard and Neurotribe, all over France, in Spain (Le Rachdingue) and in Turkey, and at festivals such as Elektric Park, New Rave Festival, Dia de la Bambocha, Flow to the Core and Invaders. Her productions are signed on UNSR, UFO and Take Hit.",
+      },
+    },
+    seo: {
+      title: { fr: "MAYA GORA - Gazmatek", en: "MAYA GORA - Gazmatek" },
+      description: {
+        fr: "Maya Gora, DJ, productrice et live act parisienne de Tekno hybride, Acid et Mentalcore, signée sur UNSR, UFO et Take Hit.",
+        en: "Maya Gora, Paris-based DJ, producer and live act of Hybrid Tekno, Acid and Mentalcore, signed on UNSR, UFO and Take Hit.",
+      },
+    },
+    source: "PRESS KIT - MAYA GORA.pdf (2026-11-29)",
+    status: "ready",
+  },
+
   // ── Meven ─────────────────────────────────────────────────────────────────
   // Note: full bio only in .pages file — not extracted
   {
@@ -810,6 +864,42 @@ export const ARTISTS: ArtistProfile[] = [
     },
     source: "Bio_artistes.pdf",
     status: "needs-cleanup",
+  },
+
+  // ── R0b1 ──────────────────────────────────────────────────────────────────
+  {
+    id: "r0b1",
+    slug: "r0b1",
+    name: "R0B1",
+    isResident: true,
+    gender: "m",
+    styles: ["Acid", "Mental", "Tekno", "Hardware Live"],
+    images: {
+      portrait: r0b1PortraitPhoto,
+      gallery: [r0b1PortraitPhoto, r0b1Gallery01, r0b1Gallery02],
+    },
+    links: {
+      instagram: "https://www.instagram.com/r0b1_tekno",
+    },
+    bio: {
+      short: {
+        fr: "Né au début des années 2000 et passé très jeune par la free party, R0B1 joue en live sur un setup full hardware garni de synthés analogiques. Son truc : la mental, avec de gros kicks, des mélodies aiguës et acidulées, et des grincements de portes à tout va.",
+        en: "Born in the early 2000s and drawn into free parties at a young age, R0B1 plays live on a full hardware setup packed with analogue synths. His thing: mental tekno, with heavy kicks, high-pitched acid melodies and creaking-door sounds all over the place.",
+      },
+      full: {
+        fr: "Né au début des années 2000, R0B1 commence à traîner très jeune dans les milieux alternatifs et la tekno underground, jusqu'à faire ses premiers pas dans l'univers de la free party.\nSon intérêt pour la musique électronique grandit au fil du temps, jusqu'à l'achat de sa première machine à l'été 2025. Il en tombe amoureux et joue aujourd'hui sur un setup full machines hardware, bien garni en synthés analogiques.\nCe qui le fait kiffer, c'est la mental avec de gros kicks, des mélodies bien aiguës et acidulées, ainsi que de gros grincements de portes à tout va. C'est ce qu'il essaie de retransmettre dans ses lives.\nMaintenant, assez parlé, place au son. Au plaisir de se recroiser, derrière ses machines ou devant les caissons.",
+        en: "Born in the early 2000s, R0B1 started hanging around alternative circles and the underground tekno scene at a young age, eventually taking his first steps into the free party world.\nHis interest in electronic music kept growing until he bought his first machine in summer 2025. He fell in love with it and now plays on a full hardware setup, well stocked with analogue synths.\nWhat he loves is mental tekno with heavy kicks, high-pitched acid melodies and big creaking-door sounds all over the place. That is what he tries to bring across in his live sets.\nEnough talk now, let the sound speak. See you around, behind his machines or in front of the speaker stacks.",
+      },
+    },
+    seo: {
+      title: { fr: "R0B1 - Gazmatek", en: "R0B1 - Gazmatek" },
+      description: {
+        fr: "R0B1, live hardware Acid, Mental et Tekno sur synthés analogiques, issu de la free party, résident chez Gazmatek.",
+        en: "R0B1, hardware live act of Acid, Mental and Tekno on analogue synths, rooted in free party culture, resident at Gazmatek.",
+      },
+    },
+    source: "presskit r0b1.png (2026-11-29)",
+    status: "ready",
   },
 
   // ── Raik ──────────────────────────────────────────────────────────────────
@@ -1120,6 +1210,42 @@ export const ARTISTS: ArtistProfile[] = [
       },
     },
     source: "Bio_artistes.pdf",
+    status: "ready",
+  },
+
+  // ── Tomaz ─────────────────────────────────────────────────────────────────
+  {
+    id: "tomaz",
+    slug: "tomaz",
+    name: "TOMAZ",
+    isResident: true,
+    gender: "m",
+    styles: ["Industrial Techno", "Minimal"],
+    images: { portrait: tomazPhoto },
+    links: {
+      instagram: "https://www.instagram.com/tomaz_wave",
+      youtube: "https://youtube.com/@tomaz_records",
+      spotify: "https://open.spotify.com/artist/2koIqwL2J2UnBZB93DkTgc",
+      facebook: "https://www.facebook.com/share/195KgTGXMr/",
+    },
+    bio: {
+      short: {
+        fr: "TØMAZ fait parler les machines : techno industrielle, rythmes fracturés et lumières étouffées. Entre deux pulsations, il fait danser les fantômes d'un monde à venir. Prophecy in minimal frequency.",
+        en: "TØMAZ makes machines speak: industrial techno, fractured rhythms and muffled lights. Between two pulses, he makes the ghosts of a world to come dance. Prophecy in minimal frequency.",
+      },
+      full: {
+        fr: "Je suis là pour ouvrir un canal. Une fracture. Une onde.\nJe m'appelle Tømaz, et je fais parler les machines quand les hommes n'ont plus de mots. Je fais résonner le métal du monde, je le fracture, jusqu'à entendre ce qui gronde derrière.\nLe futur ne s'annonce pas. Il se ressent. Dans les pads, la basse, les drones, je laisse passer ce que la société retient. Je suis un corps traversé par les fréquences de demain.\nJe ne joue pas des morceaux. J'exhume des visions. Techno industrielle. Rythmes fracturés. Lumières étouffées.\nC'est là, entre deux pulsations, que je dis ce que personne ne veut entendre, que je fais danser les fantômes d'un monde à venir.",
+        en: "I am here to open a channel. A fracture. A wave.\nMy name is Tømaz, and I make machines speak when men have no words left. I make the metal of the world resonate, I fracture it, until I hear what rumbles behind.\nThe future isn't announced. It is felt. In the pads, the bass, the drones, I let through what society holds back. I am a body crossed by the frequencies of tomorrow.\nI don't play tracks. I unearth visions. Industrial techno. Fractured rhythms. Muffled lights.\nIt is there, between two pulses, that I say what no one wants to hear, that I make the ghosts of a world to come dance.",
+      },
+    },
+    seo: {
+      title: { fr: "TOMAZ - Gazmatek", en: "TOMAZ - Gazmatek" },
+      description: {
+        fr: "TØMAZ, artiste de techno industrielle aux rythmes fracturés et aux drones sombres, résident chez Gazmatek.",
+        en: "TØMAZ, industrial techno artist of fractured rhythms and dark drones, resident at Gazmatek.",
+      },
+    },
+    source: "TOMAZ_PRESSKIT_ok.pdf (2026-11-29)",
     status: "ready",
   },
 

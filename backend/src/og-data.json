@@ -121,6 +121,14 @@
       "imageKey": "src/assets/img/artists/lemma.jpg"
     },
     {
+      "slug": "maya-gora",
+      "titleFr": "MAYA GORA - Gazmatek",
+      "titleEn": "MAYA GORA - Gazmatek",
+      "descFr": "Maya Gora, DJ, productrice et live act parisienne de Tekno hybride, Acid et Mentalcore, signée sur UNSR, UFO et Take Hit.",
+      "descEn": "Maya Gora, Paris-based DJ, producer and live act of Hybrid Tekno, Acid and Mentalcore, signed on UNSR, UFO and Take Hit.",
+      "imageKey": "src/assets/img/artists/maya-gora/maya-gora-portrait.jpg"
+    },
+    {
       "slug": "meven",
       "titleFr": "MEVEN — Gazmatek",
       "titleEn": "MEVEN — Gazmatek",
@@ -183,6 +191,14 @@
       "descFr": "Olibrius, acteur de la scène tekno underground belge, résident chez Gazmatek.",
       "descEn": "Olibrius, a key player in the Belgian underground tekno scene, resident at Gazmatek.",
       "imageKey": "src/assets/img/artists/olibrius.jpg"
+    },
+    {
+      "slug": "r0b1",
+      "titleFr": "R0B1 - Gazmatek",
+      "titleEn": "R0B1 - Gazmatek",
+      "descFr": "R0B1, live hardware Acid, Mental et Tekno sur synthés analogiques, issu de la free party, résident chez Gazmatek.",
+      "descEn": "R0B1, hardware live act of Acid, Mental and Tekno on analogue synths, rooted in free party culture, resident at Gazmatek.",
+      "imageKey": "src/assets/img/artists/r0b1/r0b1-portrait.jpg"
     },
     {
       "slug": "raik",
@@ -271,6 +287,14 @@
       "descFr": "Terapeutek, co-fondateur de Gazmatek Sound System et DJ vinyle de Tribe et Hardtek, actif depuis les années 2000.",
       "descEn": "Terapeutek, co-founder of Gazmatek Sound System and vinyl DJ of Tribe and Hardtek, active since the early 2000s.",
       "imageKey": "src/assets/img/artists/terapeutek.jpg"
+    },
+    {
+      "slug": "tomaz",
+      "titleFr": "TOMAZ - Gazmatek",
+      "titleEn": "TOMAZ - Gazmatek",
+      "descFr": "TØMAZ, artiste de techno industrielle aux rythmes fracturés et aux drones sombres, résident chez Gazmatek.",
+      "descEn": "TØMAZ, industrial techno artist of fractured rhythms and dark drones, resident at Gazmatek.",
+      "imageKey": "src/assets/img/artists/tomaz.jpg"
     },
     {
       "slug": "toxyblue",
