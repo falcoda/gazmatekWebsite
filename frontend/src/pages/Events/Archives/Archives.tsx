@@ -113,21 +113,29 @@ const Archives = () => {
                           </div>
 
                           <div className="cardBody">
-                            <span className="cardDate">
-                              {formatArchiveDate(event.date, language)}
-                            </span>
                             <h3 className="cardName">
                               {getEventTitle(event, language)}
                             </h3>
-                            <p className="cardLocation">
-                              {getEventLocation(
-                                event,
-                                t("events.locationUnknown"),
-                              )}
-                            </p>
                             {eventSummary && (
                               <p className="cardSummary">{eventSummary}</p>
                             )}
+                            <dl className="cardSpecs">
+                              <div>
+                                <dt>{t("events.dateLabel")}</dt>
+                                <dd>
+                                  {formatArchiveDate(event.date, language)}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>{t("events.placeLabel")}</dt>
+                                <dd>
+                                  {getEventLocation(
+                                    event,
+                                    t("events.locationUnknown"),
+                                  )}
+                                </dd>
+                              </div>
+                            </dl>
                           </div>
                         </AnimatedTimelineCardFrame>
                       </AnimatedTimelineItem>

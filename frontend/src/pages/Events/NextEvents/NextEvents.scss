@@ -1,6 +1,6 @@
 .nextEventsPage {
   .hero {
-    position: relative;
+    @include ghostText("Prochaines Dates", "Gazmatek Tekno Live");
     padding-top: 140px;
     padding-bottom: 52px;
     text-align: center;
@@ -49,8 +49,11 @@
     padding-bottom: 96px;
   }
 
-  .backButton,
   .archiveFallbackButton {
+    @include ctaButtonPrimary;
+  }
+
+  .backButton {
     background: none;
     border: 1px solid rgba($light-color, 0.14);
     color: $gray-color;
@@ -58,7 +61,7 @@
     font-weight: 600;
     cursor: pointer;
     padding: 10px 20px;
-    border-radius: $radius-medium;
+    border-radius: 0;
     width: fit-content;
     letter-spacing: $letter-spacing-nav;
     line-height: $line-height-label;
@@ -83,24 +86,21 @@
     flex-direction: column;
     align-items: center;
     gap: 24px;
-    padding: 72px 24px;
+    padding: 88px 24px;
     text-align: center;
-    border: 1px solid rgba($light-color, 0.08);
-    border-radius: $radius-large;
-    background:
-      radial-gradient(
-        circle at top,
-        rgba($blue-color, 0.12),
-        $color-transparent 45%
-      ),
-      rgba($materials-color, 0.72);
+    @include stageCard;
+    @include ghostText("Prochaine date", "Bientot Gazmatek");
+    border-top: 4px solid $color-accent;
 
     .emptyText {
-      color: $gray-color;
-      font-size: $font-size-body-lg;
-      line-height: $line-height-body;
+      color: $light-color;
+      font-family: $display-font-family;
+      font-size: $font-size-display-md;
+      letter-spacing: $letter-spacing-nav;
+      line-height: $line-height-display;
       margin: 0;
-      max-width: 540px;
+      max-width: 640px;
+      text-transform: uppercase;
     }
   }
 
@@ -114,18 +114,8 @@
     display: grid;
     grid-template-columns: minmax(220px, 300px) 1fr;
     gap: 0;
-    background: rgba($materials-color, 0.82);
-    border: 1px solid rgba($light-color, 0.08);
-    border-radius: $radius-large;
+    @include stageCard;
     overflow: hidden;
-    transition:
-      border-color $medium-animation,
-      transform $medium-animation;
-
-    &:hover {
-      border-color: rgba($blue-color, 0.4);
-      transform: translateY(-3px);
-    }
 
     @include maxScreen($breakpoint-md) {
       grid-template-columns: 1fr;
@@ -168,17 +158,15 @@
     }
   }
 
-  .cardDate {
-    color: $blue-color;
-    font-size: $font-size-body-md;
-    font-weight: 700;
-    letter-spacing: $letter-spacing-nav;
-    line-height: $line-height-label;
-    text-transform: uppercase;
-    margin: 0;
+  .cardSpecs {
+    @include stageSpecs;
+    border: 1px solid $color-border-subtle;
+
+    dd {
+      white-space: normal;
+    }
   }
 
-  .cardLocation,
   .cardSummary,
   .cardLineup {
     color: $gray-color;
@@ -199,40 +187,10 @@
   }
 
   .cardCta {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: none;
-    border: 1px solid rgba($blue-color, 0.45);
-    color: $blue-color;
-    font-size: $font-size-button;
-    font-weight: 700;
-    letter-spacing: $letter-spacing-nav;
-    line-height: $line-height-label;
-    padding: 12px 22px;
-    border-radius: $radius-medium;
-    cursor: pointer;
-    text-decoration: none;
-    transition:
-      background $medium-animation,
-      color $medium-animation,
-      border-color $medium-animation;
-
-    &:hover {
-      background: rgba($blue-color, 0.12);
-      border-color: $blue-color;
-      color: $light-color;
-    }
+    @include ctaButton;
   }
 
   .cardCtaPrimary {
-    background: $blue-color;
-    color: $primary-color;
-
-    &:hover {
-      background: $light-color;
-      border-color: $light-color;
-      color: $primary-color;
-    }
+    @include ctaButtonPrimary;
   }
 }

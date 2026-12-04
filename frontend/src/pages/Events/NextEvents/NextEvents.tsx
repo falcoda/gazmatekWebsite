@@ -142,12 +142,18 @@ const NextEvents = () => {
                     >
                       {eventTitle}
                     </h2>
-                    <p className="cardDate">
-                      {formatDate(event.date, language)}
-                    </p>
-                    <p className="cardLocation">
-                      {getEventLocation(event, t("events.locationUnknown"))}
-                    </p>
+                    <dl className="cardSpecs">
+                      <div>
+                        <dt>{t("events.dateLabel")}</dt>
+                        <dd>{formatDate(event.date, language)}</dd>
+                      </div>
+                      <div>
+                        <dt>{t("events.placeLabel")}</dt>
+                        <dd>
+                          {getEventLocation(event, t("events.locationUnknown"))}
+                        </dd>
+                      </div>
+                    </dl>
                     {eventSummary && (
                       <p className="cardSummary">{eventSummary}</p>
                     )}

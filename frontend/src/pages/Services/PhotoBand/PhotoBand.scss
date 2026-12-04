@@ -1,0 +1,127 @@
+@use "../servicesMixins" as *;
+
+.photoBand {
+  position: relative;
+  margin: 0;
+  background-color: $primary-color;
+
+  // The `<picture>` wrapper (AVIF/JPEG renditions) takes no room of its own.
+  picture {
+    display: contents;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: clamp(320px, 56vw, 760px);
+    object-fit: cover;
+    object-position: 50% 40%;
+
+    // On phones the caption takes more of the picture's height: the picture
+    // grows so it still shows above the caption.
+    @include maxScreen($breakpoint-md-4) {
+      height: clamp(460px, 128vw, 600px);
+      object-position: var(--band-phone-position, 50% 40%);
+    }
+  }
+
+  // Darkens the top under the navbar and the bottom under the caption.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba($primary-color, 0.55) 0%,
+      rgba($primary-color, 0) 22%,
+      rgba($primary-color, 0) 48%,
+      rgba($primary-color, 0.78) 80%,
+      rgba($primary-color, 0.96) 100%
+    );
+    pointer-events: none;
+
+    // A taller, darker scrim under the phone caption, so its text keeps its
+    // contrast whatever the photograph shows.
+    @include maxScreen($breakpoint-md-4) {
+      background: linear-gradient(
+        180deg,
+        rgba($primary-color, 0.55) 0%,
+        rgba($primary-color, 0) 18%,
+        rgba($primary-color, 0) 34%,
+        rgba($primary-color, 0.86) 58%,
+        rgba($primary-color, 0.97) 100%
+      );
+    }
+  }
+
+  .bandCaption {
+    @include rentalWrap;
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: $padding-sm $padding-lg;
+    padding-block: clamp($padding-md, 4vw, 56px);
+  }
+
+  .bandTitle {
+    @include rentalTitle;
+    max-width: 14ch;
+  }
+
+  .bandText {
+    @include rentalText;
+    max-width: 40ch;
+    color: $primary-font;
+    text-shadow:
+      0 0 2px rgba($primary-color, 0.9),
+      0 1px 14px rgba($primary-color, 0.85);
+  }
+}
+
+// Parallax, in CSS only (scroll-driven animations): while the band crosses
+// the viewport the photo glides from -7 % to +7 % inside it, slightly zoomed so
+// its edges never show, and the caption rises into place. Browsers without
+// `animation-timeline` keep the still band; reduced motion keeps it still.
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .photoBand {
+      overflow: clip;
+
+      img {
+        scale: 1.16;
+        animation: band-parallax linear both;
+        animation-timeline: view();
+      }
+
+      .bandCaption {
+        animation: band-caption-rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+}
+
+@keyframes band-parallax {
+  from {
+    translate: 0 -7%;
+  }
+
+  to {
+    translate: 0 7%;
+  }
+}
+
+@keyframes band-caption-rise {
+  from {
+    translate: 0 56px;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}

@@ -9,6 +9,7 @@ import path from "node:path";
 import type * as ValidationModule from "@src/helpers/validation";
 import type { RequestSchemas } from "@src/helpers/validation";
 import { authPaths } from "@src/openapi/auth";
+import { contactPaths } from "@src/openapi/contact";
 import { buildDocument, COMPONENTS } from "@src/openapi/document";
 import { examplePaths } from "@src/openapi/example";
 import { healthPaths } from "@src/openapi/health";
@@ -39,7 +40,13 @@ jest.mock("@src/helpers/validation", () => {
 
 type RequestPart = keyof RequestSchemas;
 
-const ALL_PATHS = [authPaths, examplePaths, healthPaths, organizationPaths];
+const ALL_PATHS = [
+  authPaths,
+  contactPaths,
+  examplePaths,
+  healthPaths,
+  organizationPaths,
+];
 // Only request bodies become named components: zod-openapi expands query and
 // path schemas (`requestParams`) into individual OpenAPI parameters.
 const PARTS_REQUIRING_COMPONENT: ReadonlySet<RequestPart> = new Set(["body"]);

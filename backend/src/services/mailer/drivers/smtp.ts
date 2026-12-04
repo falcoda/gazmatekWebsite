@@ -53,6 +53,7 @@ export class SmtpMailerService implements MailerService {
       subject: payload.subject,
       text: payload.text,
       html: payload.html,
+      replyTo: payload.replyTo,
     });
   }
 

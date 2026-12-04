@@ -41,8 +41,11 @@ function ThreePillars() {
           {t("pillars.sectionTitle")}
         </h2>
         <div className="threePillarsGrid">
-          {pillars.map((pillar) => (
+          {pillars.map((pillar, index) => (
             <div key={pillar.path} className="pillarCard">
+              <span className="pillarNumber" aria-hidden>
+                {String(index + 1).padStart(2, "0")}
+              </span>
               <span className="pillarIcon">{pillar.icon}</span>
               <h3 className="pillarTitle">{t(pillar.titleKey)}</h3>
               <p className="pillarText">{t(pillar.textKey)}</p>
@@ -51,7 +54,8 @@ function ThreePillars() {
                 type="button"
                 onClick={() => animatedNavigate(pillar.path)}
               >
-                {t(pillar.ctaKey)} →
+                <span>{t(pillar.ctaKey)}</span>
+                <span aria-hidden>→</span>
               </button>
             </div>
           ))}

@@ -13,18 +13,11 @@ interface ArtistCardProps {
 }
 
 const ArtistCard = ({ artist }: ArtistCardProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const animatedNavigate = useAnimatedNavigate();
-  const lang = i18n.resolvedLanguage ?? "fr";
 
   const photoSrc = artist.images.portrait || ARTIST_FALLBACK_IMAGE;
   const isFallbackPhoto = !artist.images.portrait;
-
-  const shortBio = artist.bio.short
-    ? lang === "en"
-      ? artist.bio.short.en
-      : artist.bio.short.fr
-    : undefined;
 
   const handleClick = () => {
     animatedNavigate(buildPagePath("artistDetail", { slug: artist.slug }));
@@ -51,15 +44,24 @@ const ArtistCard = ({ artist }: ArtistCardProps) => {
           loading="lazy"
           decoding="async"
         />
-        <div className="overlay">
-          <span className="discover">{t("artists.discover")} →</span>
+      </div>
+      <h3 className="name">{artist.name}</h3>
+      <dl className="specs">
+        <div>
+          <dt>{t("artists.styleLabel")}</dt>
+          <dd>{artist.styles[0] ?? "-"}</dd>
         </div>
-      </div>
-      <div className="info">
-        <h3 className="name">{artist.name}</h3>
-        <span className="style">{artist.styles.join(" / ")}</span>
-        {shortBio && <p className="bio">{shortBio}</p>}
-      </div>
+        <div>
+          <dt>{t("artists.statusLabel")}</dt>
+          <dd>
+            {artist.isResident ? t("artists.resident") : t("artists.guest")}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("artists.discover")}</dt>
+          <dd className="go">→</dd>
+        </div>
+      </dl>
     </div>
   );
 };

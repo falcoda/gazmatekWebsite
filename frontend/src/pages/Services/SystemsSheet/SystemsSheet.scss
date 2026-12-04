@@ -1,0 +1,226 @@
+@use "../servicesMixins" as *;
+
+.systemsSheet {
+  @include rentalBand;
+  @include ghostText("Sound System", "Location Sono");
+  border-top: 1px solid $border-color;
+  background-color: $materials-color;
+  scroll-margin-top: $navbar-height-sm;
+
+  .sheetWrap {
+    @include rentalWrap;
+  }
+
+  // Five systems on a six column grid: three, then two wider cards. Two by
+  // two below, the odd last one across the row (never a card alone on its
+  // row), one per row on phones.
+  .sheetProducts {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: $padding-md;
+
+    .systemCard {
+      grid-column: span 2;
+    }
+
+    .systemCard:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+
+    @include maxScreen($breakpoint-lg-4) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .systemCard,
+      .systemCard:nth-child(n + 4) {
+        grid-column: auto;
+      }
+
+      .systemCard:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @include maxScreen($breakpoint-md-3) {
+      gap: $padding-sm;
+    }
+
+    @include maxScreen($breakpoint-md-4) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: $padding-md;
+
+      .systemShot {
+        aspect-ratio: auto;
+      }
+
+      .systemShot .speakerStack {
+        width: min(100%, 400px);
+      }
+    }
+  }
+
+  .macroGrid {
+    display: grid;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.85fr)
+      minmax(0, 0.85fr);
+    align-items: stretch;
+    gap: $padding-sm;
+    margin-top: $padding-md;
+
+    figure {
+      position: relative;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid $border-color;
+      background-color: $color-bg-elevated;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    figcaption {
+      position: absolute;
+      bottom: $padding-xs;
+      left: $padding-xs;
+      max-width: calc(100% - #{2 * $padding-xs});
+      padding: 5px $padding-xs;
+      background-color: rgba($primary-color, 0.82);
+      font-size: 0.75rem;
+      letter-spacing: $letter-spacing-eyebrow;
+      text-transform: uppercase;
+    }
+
+    figure:first-of-type {
+      aspect-ratio: 3 / 4;
+    }
+
+    figure:nth-of-type(2) img {
+      object-position: 50% 62%;
+    }
+
+    figure:nth-of-type(3) img {
+      object-position: 30% 62%;
+    }
+
+    @include maxScreen($breakpoint-md-2) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .macroText {
+        grid-column: span 2;
+      }
+
+      figure:first-of-type {
+        grid-column: span 2;
+        aspect-ratio: 4 / 3;
+      }
+
+      figure:nth-of-type(n + 2) {
+        aspect-ratio: 3 / 4;
+      }
+    }
+  }
+
+  // Opaque: part of the zone the scroll line passes behind.
+  .macroText {
+    @include stageCard;
+    display: grid;
+    align-content: end;
+    gap: $padding-sm;
+    padding: $padding-lg;
+    background-color: $color-bg-elevated;
+  }
+
+  .macroEyebrow {
+    @include rentalEyebrow;
+  }
+
+  .macroTitle {
+    @include rentalTitle;
+  }
+
+  .macroLead {
+    @include rentalText;
+    font-size: 0.9rem;
+  }
+
+  .fieldPhotos {
+    display: grid;
+    gap: $padding-md;
+    margin-top: clamp($padding-xl, 6vw, 72px);
+  }
+
+  .fieldRow {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: $padding-sm;
+
+    figure {
+      display: grid;
+      align-content: start;
+      gap: $padding-xs;
+      margin: 0;
+    }
+
+    figure:first-child {
+      grid-template-rows: 1fr auto;
+
+      .fieldFrame {
+        aspect-ratio: auto;
+        height: 100%;
+      }
+
+      img {
+        object-position: 50% 62%;
+      }
+    }
+
+    // Two columns: the first photo across the row, then two side by side, an
+    // even last one across the row too (never a photo alone on its row).
+    @include maxScreen($breakpoint-md-2) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      figure:first-child,
+      figure:last-child:nth-child(even) {
+        grid-column: span 2;
+
+        .fieldFrame {
+          aspect-ratio: 3 / 2;
+          height: auto;
+        }
+      }
+    }
+  }
+
+  .fieldFrame {
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border: 1px solid $border-color;
+    background-color: $color-bg-elevated;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .fieldRow figcaption {
+    color: $secondary-font;
+    font-size: 0.8rem;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+
+    b {
+      display: block;
+      color: $primary-font;
+      font-size: 0.95rem;
+      font-weight: 400;
+      letter-spacing: $letter-spacing-nav;
+    }
+  }
+}

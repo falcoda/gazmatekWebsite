@@ -1,7 +1,7 @@
 import "./ComingSoon.scss";
 
 import { useTranslation } from "react-i18next";
-import { FiArrowRight, FiInstagram } from "react-icons/fi";
+import { FiInstagram } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 import Logo from "@/assets/svg/logo.svg?react";
@@ -28,7 +28,6 @@ const ComingSoon = () => {
             to={buildLocalizedPath(language, PAGES.events)}
           >
             {t("shop.comingSoonEvents")}
-            <FiArrowRight aria-hidden />
           </Link>
           <a
             className="secondaryCta"

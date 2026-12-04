@@ -1,33 +1,12 @@
+// Stage data sheet card: square photo, big name, ruled row of values.
 .artistCard {
+  @include stageCard;
   cursor: pointer;
-  border-radius: $radius-large;
   overflow: hidden;
-  background: $materials-color;
-  transition:
-    transform $medium-animation,
-    box-shadow $medium-animation;
-
-  @include hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 32px rgba($color-bg-base, 0.4);
-
-    .overlay {
-      opacity: 1;
-    }
-
-    .image {
-      transform: scale(1.05);
-    }
-  }
 
   &:focus-visible {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 32px rgba($color-bg-base, 0.4);
+    border-color: $color-accent;
     outline: none;
-
-    .overlay {
-      opacity: 1;
-    }
   }
 
   .imageWrap {
@@ -35,6 +14,7 @@
     width: 100%;
     aspect-ratio: 1 / 1;
     overflow: hidden;
+    background: $color-bg-base;
   }
 
   .image {
@@ -54,71 +34,36 @@
     }
   }
 
-  .overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      180deg,
-      $color-transparent 40%,
-      rgba($primary-color, 0.85) 100%
-    );
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 24px;
-    opacity: 0;
-    transition: opacity $medium-animation;
-  }
+  @include hover {
+    .image {
+      transform: scale(1.03);
+    }
 
-  .discover {
-    color: $blue-color;
-    font-size: $font-size-button;
-    font-weight: 600;
-    letter-spacing: $letter-spacing-nav;
-    line-height: $line-height-label;
-    text-transform: uppercase;
-  }
-
-  .info {
-    padding: $padding-md $padding-md $padding-lg;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    .specs .go {
+      transform: translateX(4px);
+    }
   }
 
   .name {
-    font-family: $display-font-family;
+    margin: 0;
+    padding: $padding-sm $padding-sm $padding-xs;
     color: $light-color;
-    font-weight: 700;
+    font-family: $display-font-family;
+    font-size: clamp(1.2rem, 1.9vw, 1.7rem);
+    font-weight: 400;
+    letter-spacing: $letter-spacing-nav;
     line-height: $line-height-display;
-    letter-spacing: $letter-spacing-nav;
-    margin: 0;
-    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+    text-transform: uppercase;
   }
 
-  .style {
-    display: inline-block;
-    color: $blue-color;
-    font-size: clamp(0.78rem, 1.2vw, 0.95rem);
-    font-weight: 500;
-    letter-spacing: $letter-spacing-nav;
-    line-height: $line-height-label;
-    padding: 4px 10px;
-    background: rgba($blue-color, 0.1);
-    border-radius: 20px;
-    width: fit-content;
-  }
+  .specs {
+    @include stageSpecs;
+    grid-auto-columns: auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
 
-  .bio {
-    color: $gray-color;
-    font-size: $font-size-body-sm;
-    line-height: $line-height-body;
-    margin: 0;
-    white-space: pre-line;
-    display: -webkit-box;
-    line-clamp: 3;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    .go {
+      color: $color-accent;
+      transition: transform $medium-animation;
+    }
   }
 }

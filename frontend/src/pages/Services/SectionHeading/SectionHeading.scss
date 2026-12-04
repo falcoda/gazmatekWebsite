@@ -1,0 +1,5 @@
+@use "../servicesMixins" as *;
+
+.sectionHeading {
+  @include rentalHeading;
+}

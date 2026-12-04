@@ -1,0 +1,254 @@
+@use "../servicesMixins" as *;
+
+.systemAssembly {
+  @include rentalBand;
+  border-top: 1px solid $border-color;
+  background-color: $primary-color;
+
+  .assemblyGrid {
+    @include rentalWrap;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    align-items: center;
+    gap: clamp($padding-lg, 5vw, 72px);
+
+    @include maxScreen($breakpoint-md-2) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Hidden until the draw-in starts, so the finished drawing never flashes
+  // before it is drawn (reduced motion shows it at once).
+  .assemblyViewer {
+    position: relative;
+    aspect-ratio: 841.89 / 595.28;
+
+    @media (prefers-reduced-motion: no-preference) {
+      &:not([data-drawn]) .speakerStack {
+        opacity: 0;
+      }
+    }
+  }
+
+  .callout {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: $padding-xxs;
+    padding: 6px $padding-xs;
+    border: 1px solid $border-color;
+    border-radius: 0;
+    background-color: $color-bg-surface;
+    color: $secondary-font;
+    font-family: $display-font-family;
+    font-size: 0.7rem;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      color 0.3s ease,
+      border-color 0.3s ease;
+
+    i {
+      width: 6px;
+      height: 6px;
+      border-radius: 0;
+      background-color: $border-color;
+      transition: background-color 0.3s ease;
+    }
+
+    &.on {
+      border-color: $accent-color;
+      color: $primary-font;
+
+      i {
+        background-color: $accent-color;
+      }
+    }
+
+    &.bottomLeft {
+      bottom: 6%;
+      left: 2%;
+    }
+
+    &.topLeft {
+      top: 8%;
+      left: 2%;
+    }
+
+    &.bottomRight {
+      right: 2%;
+      bottom: 6%;
+    }
+
+    &.topRight {
+      top: 8%;
+      right: 2%;
+    }
+
+    @include maxScreen($breakpoint-md-2) {
+      display: none;
+    }
+  }
+
+  .assemblyHead {
+    display: grid;
+    gap: $padding-sm;
+    margin-bottom: $padding-lg;
+  }
+
+  .assemblyEyebrow {
+    @include rentalEyebrow;
+  }
+
+  // A long sentence: one step below the section scale.
+  .assemblyTitle {
+    @include rentalTitle;
+    font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+  }
+
+  .sizeSwitch {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-self: start;
+    gap: $padding-xxs;
+    color: $secondary-font;
+    font-family: $display-font-family;
+    font-size: 0.75rem;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+
+    span {
+      white-space: nowrap;
+    }
+
+    // Phones: "Configuration" on its own line, the sizes and "caissons" on the
+    // next, so the unit never wraps away from the sizes.
+    .switchBefore {
+      @include maxScreen($breakpoint-sm) {
+        flex-basis: 100%;
+      }
+    }
+
+    button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 9px $padding-sm;
+      border: 1px solid $border-color;
+      border-radius: 0;
+      background: none;
+      color: $secondary-font;
+      font: inherit;
+      font-size: 1rem;
+      letter-spacing: $letter-spacing-nav;
+      line-height: 1;
+      cursor: pointer;
+      transition:
+        color 0.2s ease,
+        border-color 0.2s ease,
+        background-color 0.2s ease;
+      @include focusRing;
+
+      @include hover {
+        color: $primary-font;
+        border-color: $primary-font;
+      }
+
+      &[aria-pressed="true"] {
+        border-color: $accent-color;
+        background-color: $accent-color;
+        color: $primary-color;
+      }
+    }
+  }
+
+  .assemblySteps {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid $border-color;
+    list-style: none;
+
+    // A step to come stays readable: only its title and number dim.
+    li {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: $padding-xxxs $padding-sm;
+      padding-block: $padding-sm;
+      border-bottom: 1px solid $border-color;
+      color: $secondary-font;
+      transition: color 0.35s ease;
+
+      &.on {
+        color: $primary-font;
+
+        .stepNumber {
+          color: $accent-color;
+        }
+      }
+    }
+  }
+
+  .stepNumber {
+    padding-top: 3px;
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: $letter-spacing-eyebrow;
+  }
+
+  .stepTitle {
+    margin: 0;
+    font-family: $display-font-family;
+    font-size: 1.1rem;
+    font-weight: 400;
+    letter-spacing: $letter-spacing-nav;
+    text-transform: uppercase;
+  }
+
+  .stepItems {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $padding-xxxs $padding-sm;
+    grid-column: 2;
+    max-width: 46ch;
+    margin: 0;
+    color: $secondary-font;
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+    line-height: 1.55;
+  }
+
+  .stepItem {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: $padding-xxxs $padding-xs;
+  }
+
+  .toBeConfirmed {
+    padding: 1px $padding-xxs;
+    border: 1px solid $color-warning;
+    color: $color-warning;
+    font-size: 0.7rem;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+  }
+
+  .assemblyProgress {
+    position: relative;
+    height: 2px;
+    margin-top: $padding-md;
+    overflow: hidden;
+    background-color: $border-color;
+
+    span {
+      position: absolute;
+      inset: 0;
+      background-color: $accent-color;
+      transform-origin: left;
+      // With reduced motion the build is never drawn in: the bar stays full.
+      transition: transform 0.3s ease;
+    }
+  }
+}

@@ -3,13 +3,17 @@ import type { Request } from "express";
 import type { RateLimitRequestHandler } from "express-rate-limit";
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 
+const CONTACT_RATE_LIMIT_MAX = 5;
+const CONTACT_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+
 const createLimiter = (
   max: number,
   message: string,
   keyGenerator?: (req: Request) => string,
+  windowMs: number = config.rateLimit.windowMs,
 ): RateLimitRequestHandler =>
   rateLimit({
-    windowMs: config.rateLimit.windowMs,
+    windowMs,
     max,
     standardHeaders: "draft-8",
     legacyHeaders: false,
@@ -55,6 +59,15 @@ export const loginRateLimiter = createLimiter(
 export const docsRateLimiter = createLimiter(
   config.rateLimit.maxDocs,
   "Too many documentation requests",
+);
+
+// Public, unauthenticated form that triggers an outgoing email: much stricter
+// than the global limiter, per client IP (5 requests per 10 minutes).
+export const contactRateLimiter = createLimiter(
+  CONTACT_RATE_LIMIT_MAX,
+  "Too many contact requests, please try again later",
+  undefined,
+  CONTACT_RATE_LIMIT_WINDOW_MS,
 );
 
 export const metricsRateLimiter = createLimiter(

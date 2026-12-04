@@ -1,54 +1,43 @@
+// Contact form: context and socials on the left, the form on the right.
 .contactBlock {
-  padding: 5rem 0 8rem;
+  padding: 4rem 0 7rem;
+  @include ghostText("Ecris nous", "Gazmatek System");
 
   .contactBlockInner {
     display: grid;
-    grid-template-columns: 1fr 1px 1fr;
-    gap: 0 5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 4rem;
     align-items: start;
+
+    @include maxScreen($breakpoint-md) {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
   }
 }
 
 // ── Left column ──────────────────────────────────────────────────────────────
 
-.contactLeft {
+.contactAside {
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 2rem;
   padding-top: 0.5rem;
 }
 
 .contactContextText {
+  max-width: 28rem;
+  margin: 0;
   color: $primary-font;
   font-size: 1.05rem;
   line-height: 1.75;
-  max-width: 28rem;
-}
-
-.contactChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.contactChip {
-  padding: 0.35rem 0.85rem;
-  border: 1px solid $border-color;
-  color: $secondary-font;
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-radius: 2px;
-  user-select: none;
 }
 
 .contactResponseTime {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin: 0;
   color: $secondary-font;
   font-size: 0.8rem;
   letter-spacing: 0.08em;
@@ -57,11 +46,11 @@
 
 .contactResponseDot {
   display: inline-block;
+  flex-shrink: 0;
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background: $accent-color;
-  flex-shrink: 0;
   animation: contactPulse 2.4s ease-in-out infinite;
 }
 
@@ -77,104 +66,6 @@
   }
 }
 
-// ── Divider ───────────────────────────────────────────────────────────────────
-
-.contactDivider {
-  width: 1px;
-  align-self: stretch;
-  background: linear-gradient(
-    to bottom,
-    $color-transparent,
-    $border-color 20%,
-    $border-color 80%,
-    $color-transparent
-  );
-  opacity: 0.4;
-}
-
-// ── Right column ─────────────────────────────────────────────────────────────
-
-.contactRight {
-  display: flex;
-  flex-direction: column;
-  gap: 3.5rem;
-  padding-left: 1rem;
-}
-
-.contactEmailCta {
-  display: inline-flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  text-decoration: none;
-  position: relative;
-  cursor: pointer;
-  width: fit-content;
-
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: -6px;
-    left: 0;
-    width: 0;
-    height: 1px;
-    background: $accent-color;
-    transition: width 0.45s cubic-bezier(0.25, 1, 0.5, 1);
-  }
-
-  &:hover::after {
-    width: 100%;
-  }
-
-  &:hover .contactEmailAddress {
-    color: $accent-color;
-    letter-spacing: 0.02em;
-  }
-
-  &:hover .contactEmailArrow {
-    transform: translate(4px, -4px);
-    color: $accent-color;
-  }
-}
-
-.contactEmailLabel {
-  display: block;
-  color: $secondary-font;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  margin-bottom: 0.15rem;
-}
-
-.contactEmailLine {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-}
-
-.contactEmailAddress {
-  display: inline;
-  color: $primary-font;
-  font-size: clamp(1.4rem, 3.5vw, 2.2rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  transition:
-    color 0.3s ease,
-    letter-spacing 0.3s ease;
-}
-
-.contactEmailArrow {
-  display: inline-flex;
-  color: $secondary-font;
-  font-size: 1.4rem;
-  line-height: 1;
-  transition:
-    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-    color 0.3s ease;
-}
-
-// ── Socials ───────────────────────────────────────────────────────────────────
-
 .contactSocials {
   display: flex;
   flex-direction: column;
@@ -182,11 +73,11 @@
 }
 
 .contactSocialsTitle {
+  margin: 0;
   color: $secondary-font;
   font-size: 0.72rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  margin: 0;
 }
 
 .contactSocialsRow {
@@ -201,61 +92,229 @@
   justify-content: center;
   color: $secondary-font;
   font-size: 1.4rem;
-  opacity: 0.5;
+  text-decoration: none;
+  opacity: 0.6;
   transition:
     opacity 0.25s ease,
-    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
     color 0.25s ease;
-  text-decoration: none;
+  @include focusRing;
 
-  &:hover {
+  @include hover {
     opacity: 1;
-    transform: scale(1.2) translateY(-2px);
   }
 
   &.soundcloud:hover {
     color: $color-social-soundcloud;
   }
+
   &.instagram:hover {
     color: $color-social-instagram;
   }
+
   &.facebook:hover {
     color: $color-social-facebook;
   }
+
   &.youtube:hover {
     color: $color-social-youtube;
   }
 }
 
-// ── Responsive ────────────────────────────────────────────────────────────────
+// ── Form ─────────────────────────────────────────────────────────────────────
 
-@include maxScreen($breakpoint-md) {
-  .contactBlock {
-    padding: 3rem 0 6rem;
+.contactForm,
+.contactSent {
+  @include stageCard;
+  display: flex;
+  flex-direction: column;
+  gap: $padding-md;
+  padding: $padding-lg;
+  border-top: 4px solid $color-accent;
+}
 
-    .contactBlockInner {
-      grid-template-columns: 1fr;
-      gap: 3rem 0;
+.contactSubjects {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: $padding-xs;
+    padding: 0;
+    color: $color-text-secondary;
+    font-size: 0.75rem;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+  }
+}
+
+.contactSubjectList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $padding-xxs;
+}
+
+.contactSubject {
+  position: relative;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    display: block;
+    padding: $padding-xxs $padding-sm $padding-xxxs;
+    border: 1px solid $color-border-subtle;
+    color: $color-text-secondary;
+    font-size: 0.85rem;
+    letter-spacing: $letter-spacing-nav;
+    text-transform: uppercase;
+    transition:
+      border-color $medium-animation,
+      background $medium-animation,
+      color $medium-animation;
+  }
+
+  @include hover {
+    span {
+      border-color: $color-accent;
+      color: $color-text-primary;
     }
   }
 
-  .contactDivider {
-    display: none;
+  &.active span {
+    border-color: $color-accent;
+    background: $color-accent;
+    color: $color-bg-base;
   }
 
-  .contactRight {
-    padding-left: 0;
-    gap: 2.5rem;
-  }
-
-  .contactContextText {
-    max-width: 100%;
+  &:has(input:focus-visible) span {
+    outline: 2px solid $color-accent;
+    outline-offset: 2px;
   }
 }
 
-@include maxScreen($breakpoint-md-4) {
-  .contactEmailAddress {
-    font-size: clamp(1.2rem, 5vw, 1.6rem);
+.contactRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $padding-md;
+
+  @include maxScreen($breakpoint-md-3) {
+    grid-template-columns: 1fr;
   }
 }
 
+.contactField {
+  display: flex;
+  flex-direction: column;
+  gap: $padding-xxs;
+  min-width: 0;
+
+  label {
+    color: $color-text-secondary;
+    font-size: 0.75rem;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: $padding-sm;
+    border: 1px solid $color-border-subtle;
+    border-radius: 0;
+    background: $color-bg-base;
+    color: $color-text-primary;
+    font-family: $default-font-family;
+    font-size: 1rem;
+    letter-spacing: $letter-spacing-nav;
+    transition: border-color $medium-animation;
+
+    &:hover {
+      border-color: rgba($color-text-primary, 0.4);
+    }
+
+    &:focus {
+      border-color: $color-accent;
+      outline: 0;
+    }
+  }
+
+  textarea {
+    min-height: 9rem;
+    resize: vertical;
+  }
+
+  &.invalid {
+    input,
+    textarea {
+      border-color: $color-danger;
+    }
+  }
+}
+
+.contactError {
+  color: #ff6b6b;
+  font-family: $default-font-family;
+  font-size: 0.85rem;
+  letter-spacing: $letter-spacing-nav;
+}
+
+.contactFailure {
+  margin: 0;
+  padding: $padding-sm;
+  border: 1px solid $color-danger;
+  color: $color-text-primary;
+  font-family: $default-font-family;
+  font-size: 0.95rem;
+  letter-spacing: $letter-spacing-nav;
+}
+
+// Off screen, not display: none, so that bots still fill it in.
+.contactHoneypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contactButton {
+  @include ctaButton;
+  align-self: flex-start;
+
+  &.primary {
+    @include ctaButtonPrimary;
+    align-self: flex-start;
+    min-width: 15rem;
+  }
+}
+
+// ── Sent state ───────────────────────────────────────────────────────────────
+
+.contactSent {
+  gap: $padding-sm;
+  padding: $padding-xl $padding-lg;
+}
+
+.contactSentTitle {
+  margin: 0;
+  color: $color-text-primary;
+  font-size: $font-size-display-md;
+  letter-spacing: $letter-spacing-nav;
+  line-height: $line-height-display;
+  text-transform: uppercase;
+}
+
+.contactSentText {
+  margin: 0;
+  max-width: 34rem;
+  color: $color-text-secondary;
+  font-family: $default-font-family;
+  letter-spacing: $letter-spacing-nav;
+  line-height: 1.7;
+}

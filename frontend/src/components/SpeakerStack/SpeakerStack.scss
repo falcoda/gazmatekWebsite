@@ -1,0 +1,54 @@
+// The values of `SPEAKER_PART` (`config/systems.ts`).
+$speaker-parts: sub, mid, aigu;
+
+.speakerStack {
+  display: block;
+  color: $primary-font;
+  line-height: 0;
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  // Lit, a part only takes the accent colour. It answers the pointer over its
+  // whole outline, not only on its thin strokes (the shapes have no fill).
+  [data-part] {
+    transform-box: fill-box;
+    pointer-events: all;
+    transition:
+      color 0.2s ease,
+      filter 0.2s ease,
+      opacity 0.5s ease,
+      transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @each $part in $speaker-parts {
+    // Lit (hovered, tapped, or pointed at from a list): the accent colour and
+    // its glow, in place (it never moves).
+    &[data-active="#{$part}"] [data-part="#{$part}"] {
+      color: $accent-color;
+      filter: drop-shadow(0 0 15px rgba($color-accent, 0.6));
+    }
+
+    // After the lit rule: a part not in place stays faded and ignores the
+    // pointer.
+    &[data-off~="#{$part}"] [data-part="#{$part}"] {
+      opacity: 0.08;
+      transform: translateY(-14px);
+      pointer-events: none;
+    }
+  }
+
+  // Rigging that is not a speaker (the 20 subs' lifting towers): it goes up
+  // with the heads it holds.
+  [data-kit="tower"] {
+    transition: opacity 0.5s ease;
+  }
+
+  &[data-off~="aigu"] [data-kit="tower"] {
+    opacity: 0.08;
+  }
+}

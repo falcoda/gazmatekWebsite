@@ -1,6 +1,6 @@
 .artistesPage {
   .hero {
-    position: relative;
+    @include ghostText("Artistes Residents", "Hardtek Tekno Acid");
     padding-top: 140px;
     padding-bottom: 40px;
     text-align: center;
@@ -40,6 +40,7 @@
 
   .gridSection {
     @include linkMargin;
+    @include ghostText("Tous les artistes", "Tekno Hardtek Acid");
 
     .gridHeader {
       display: flex;

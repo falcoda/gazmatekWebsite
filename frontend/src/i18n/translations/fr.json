@@ -69,6 +69,22 @@
     "subjectsLabel": "Types de demandes",
     "contextLeft": "Booking, location son, demande artiste, partenariat ou simple prise de contact — un seul point d'entrée.",
     "responseTime": "Réponse sous 48h",
+    "form": {
+      "name": "Nom",
+      "email": "Email",
+      "message": "Message",
+      "send": "Envoyer",
+      "sending": "Envoi en cours",
+      "sentTitle": "Message envoyé",
+      "sentText": "Merci, on a bien reçu ton message. On te répond sous 48h à l'adresse que tu as indiquée.",
+      "sendAnother": "Envoyer un autre message",
+      "failed": "Ton message n'a pas pu partir. Réessaie dans un instant, ou écris-nous directement par email.",
+      "errors": {
+        "name": "Indique ton nom.",
+        "email": "Indique une adresse email valide.",
+        "message": "Ton message doit faire au moins {{count}} caractères."
+      }
+    },
     "subjects": {
       "booking": "Booking événement",
       "rental": "Location son",
@@ -92,6 +108,10 @@
     "pageTitle": "Nos Artistes",
     "pageSubtitle": "Découvrez les artistes résidents du collectif Gazmatek",
     "discover": "Découvrir",
+    "styleLabel": "Style",
+    "statusLabel": "Statut",
+    "resident": "Résident",
+    "guest": "Invité",
     "backToList": "Retour aux artistes",
     "linksTitle": "Retrouvez-le en ligne",
     "linksTitleFemale": "Retrouvez-la en ligne",
@@ -136,6 +156,8 @@
     "backToHub": "Retour au hub events",
     "noUpcoming": "Aucune date future verifiee n'est disponible dans les sources actuelles. Les archives restent le meilleur point d'entree pour explorer l'historique Gazmatek.",
     "moreInfo": "Voir la fiche",
+    "dateLabel": "Date",
+    "placeLabel": "Lieu",
     "archivesPageTitle": "Archives",
     "archivesSubtitle": "Une timeline verticale legere, alimentee par des evenements normalises et des visuels reels au lieu d'un dump de dossiers.",
     "archiveEntryRich": "Archive riche",
@@ -248,18 +270,170 @@
   "servicesPage": {
     "seoTitle": "Services & Location | Gazmatek",
     "seoDescription": "Location de systeme son, reglage, restauration d'enceintes et conception de line-up. Parc materiel Gazmatek disponible pour vos evenements.",
-    "heroEyebrow": "Services & location",
-    "offersEyebrow": "Ce que l'on fait",
-    "offersTitle": "Nos services",
-    "equipmentEyebrow": "Parc materiel",
-    "equipmentTitle": "Equipements disponibles",
-    "equipmentSubtitle": "Catalogue issu de l'inventaire legacy, photographie et verifie.",
-    "specsLabel": "Specifications",
-    "quoteEyebrow": "Travailler avec nous",
-    "quoteTitle": "Demander un devis",
-    "quoteBody": "Pour toute demande de location, reglage ou devis, le formulaire de contact est le point d'entree unique. Precisez le type d'evenement et le materiel souhaite dans le message.",
-    "quoteCta": "Contacter Gazmatek",
-    "noSpecs": "Specifications en cours de documentation"
+    "heroEyebrow": "Services & location"
+  },
+  "rentalPage": {
+    "title": "Location sono & services",
+    "lead": "Un sound system installé et réglé par un technicien.",
+    "intro": "Gazmatek met son sound system, son matériel et le savoir-faire de son équipe technique à disposition d'autres organisateurs d'événements.",
+    "soundHire": {
+      "title": "Location de sound system",
+      "text": "Gazmatek met son sound system à disposition d'autres projets, installé et réglé par son équipe technique.",
+      "imageAlt": "Le sound system de 12 caissons au Free Tekno 2026, à La Fabriek : un mur de caissons de basse et de têtes de chaque côté de la régie, vu de loin"
+    },
+    "assembly": {
+      "label": "Systèmes son",
+      "title": "Un sound system entretenu par l'équipe, installé avec un technicien.",
+      "switchLabel": "Configuration affichée",
+      "switchBefore": "Configuration",
+      "switchAfter": "caissons"
+    },
+    "built": {
+      "label": "Savoir-faire technique",
+      "title": "Des enceintes construites et entretenues par l'équipe.",
+      "text": "Notre équipe met son expérience du terrain au service des événements. Nous réparons et entretenons du matériel audio pour prolonger sa durée de vie.",
+      "points": [
+        "Calage de systèmes son fixes et éphémères",
+        "Restauration et entretien d'enceintes"
+      ],
+      "photos": [
+        {
+          "caption": "Découpe",
+          "alt": "Panneau de contreplaqué brut percé de quatre découpes carrées aux coins arrondis, sur l'établi"
+        },
+        {
+          "caption": "Pavillon brut",
+          "alt": "Enceinte à pavillon en contreplaqué brut, vue de face sur l'établi"
+        },
+        {
+          "caption": "Caissons bruts",
+          "alt": "Six caissons et deux têtes à pavillon en contreplaqué brut, empilés dans l'atelier"
+        },
+        {
+          "caption": "Structure",
+          "alt": "Caisson en cours d'assemblage : cloisons en contreplaqué autour d'une pièce de pavillon blanche"
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Location & services",
+      "title": "Systèmes son",
+      "text": "Cinq configurations de sound system, de 200 à 3 000 personnes. Tous les systèmes sont fournis avec l'amplification AdMark, le monitoring Allen & Heath SQ5, tout le câblage et un technicien son. Le 12 caissons existe aussi avec six têtes EAW KF750."
+    },
+    "macro": {
+      "title": "JMOD 2.0",
+      "text": "Les têtes du 6 caissons, construites par l'équipe et posées couchées sur le caisson du haut.",
+      "photos": [
+        {
+          "caption": "JMOD 2.0, trois quarts",
+          "alt": "JMOD 2.0 vue de trois quarts, pavillon blanc et fentes en X"
+        },
+        {
+          "caption": "JMOD 2.0, pavillon",
+          "alt": "JMOD 2.0 de face, pavillon blanc"
+        },
+        {
+          "caption": "JMOD 2.0, la paire",
+          "alt": "Deux JMOD 2.0 côte à côte sur les caissons"
+        }
+      ]
+    },
+    "field": {
+      "label": "Sur le terrain",
+      "photos": [
+        {
+          "title": "JMOD 2.0 sur les caissons",
+          "caption": "En salle, sous les néons",
+          "alt": "Deux JMOD 2.0 couchées sur deux rangées de caissons de basse, sous un éclairage bleu et des tubes néon"
+        },
+        {
+          "title": "Free TeKno Open Air",
+          "caption": "La Fabriek · 2026",
+          "alt": "Stacks installés dans la cour de La Fabriek"
+        },
+        {
+          "title": "Gazmatek x Insolent",
+          "caption": "Mars 2026",
+          "alt": "Stack en club, éclairé en violet, au-dessus du public"
+        },
+        {
+          "title": "Zinneke Parade",
+          "caption": "Bruxelles · 2022",
+          "alt": "Stack installé sur une place de Bruxelles pendant la Zinneke Parade"
+        }
+      ]
+    },
+    "faq": {
+      "label": "Questions fréquentes",
+      "title": "Louer le sound system",
+      "items": [
+        {
+          "question": "Pour combien de personnes ?",
+          "answer": "Le système 4 caissons sonorise de 200 à 400 personnes, le 6 caissons de 500 à 800, le 12 caissons de 800 à 1 500 et le système XXL de 2 000 à 3 000."
+        },
+        {
+          "question": "Le technicien son est-il compris ?",
+          "answer": "Oui, pour tous les systèmes : ils sont fournis avec l'amplification AdMark, le monitoring Allen & Heath SQ5, tout le câblage et un technicien son qui installe et règle le système."
+        },
+        {
+          "question": "Comment faire une demande ?",
+          "answer": "Écrivez-nous via le formulaire de contact avec la date, le lieu, le public attendu et vos besoins techniques : l'équipe revient vers vous."
+        }
+      ]
+    },
+    "request": {
+      "label": "Contact",
+      "title": "Une demande de location ou de prestation ?",
+      "text": "Décrivez-nous votre projet (date, lieu, public attendu, besoins techniques) et nous reviendrons vers vous.",
+      "button": "Nous écrire"
+    }
+  },
+  "systems": {
+    "titles": {
+      "four": "Système 4 caissons",
+      "six": "Système 6 caissons",
+      "twelve": "Système 12 caissons",
+      "twenty": "Système XXL 20 caissons",
+      "twelveKf": "Système 12 caissons + KF750"
+    },
+    "items": {
+      "tops": "{{count}} x SI2000 Tops",
+      "kicks": "{{count}} x SI2000 Kicks",
+      "subs": "{{count}} MTH4654 21″",
+      "subsLying": "{{count}} MTH4654 21″ couchés, {{perSide}} par côté",
+      "jmodOnTop": "{{count}} x JW Sound JMOD 2.0, couchées sur le dessus",
+      "amplification": "Amplification AdMark",
+      "monitoring": "Monitoring Allen & Heath SQ5",
+      "cabling": "Tout le câblage",
+      "engineer": "1 technicien son",
+      "kf": "{{count}} x EAW KF750, {{perSide}} par côté"
+    },
+    "drawings": {
+      "four": "Stack 4 caissons : caissons de basse, têtes médium et aigu",
+      "six": "Stack 6 caissons : deux colonnes de 3 caissons couchés, deux JMOD 2.0 posées dessus",
+      "twelve": "Stack 12 caissons : caissons de basse, têtes médium et aigu",
+      "twenty": "Stack XXL 20 caissons : une ligne de 20 caissons couchés, 10 de large sur 2 de haut, en paires bouche contre bouche, et deux grappes de 3 EAW KF750 suspendues au-dessus à des tours de levage Guil ULK-800XL",
+      "twelveKf": "Stack 12 caissons + KF750 : caissons de basse, et deux grappes de 3 EAW KF750 posées dessus"
+    },
+    "steps": {
+      "subs": "Caissons de basse",
+      "heads": "Médium et aigu",
+      "amplification": "Amplification",
+      "monitoring": "Monitoring",
+      "cabling": "Câblage",
+      "engineer": "Technicien son"
+    },
+    "capacities": {
+      "four": "De 200 à 400 personnes",
+      "six": "De 500 à 800 personnes",
+      "twelve": "De 800 à 1 500 personnes",
+      "twenty": "De 2 000 à 3 000 personnes"
+    },
+    "heads": {
+      "kf": "KF750"
+    },
+    "switchOption": "{{count}} + {{heads}}",
+    "toBeConfirmed": "à confirmer"
   },
   "contactPage": {
     "title": "Contact"
@@ -283,6 +457,9 @@
     "loadError": "Impossible de charger la boutique. Réessaie dans un instant.",
     "from": "À partir de",
     "soldOut": "Épuisé",
+    "priceLabel": "Prix",
+    "stockLabel": "Stock",
+    "inStock": "En stock",
     "digital": "Digital",
     "digitalInfo": "Produit digital : lien de téléchargement par email dès le paiement.",
     "back": "Retour à la boutique",

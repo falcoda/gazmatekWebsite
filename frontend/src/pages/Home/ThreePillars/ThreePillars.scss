@@ -1,5 +1,6 @@
 .threePillars {
   background: $materials-color;
+  @include ghostText("Gazmatek System Gazmatek", "Sound System Tekno 2016");
   @include linkPadding;
   padding-top: 80px;
   padding-bottom: 80px;
@@ -30,27 +31,59 @@
 
   .pillarCard {
     flex: 1;
-    background: $primary-color;
-    border: 1px solid $border-color;
-    border-radius: $radius-large;
-    padding: 36px 28px;
+    @include stageCard;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #17171a 0%, $primary-color 100%);
+    padding: 36px 28px 28px;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    transition:
-      border-color $medium-animation,
-      transform $medium-animation;
 
-    &:hover {
-      border-color: $accent-color;
-      transform: translateY(-4px);
+    // Accent rule that stretches across the card on hover.
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 4px;
+      background: $accent-color;
+      transition: width 0.35s ease;
+    }
+
+    @include hover {
+      &::before {
+        width: 100%;
+      }
+
+      .pillarNumber {
+        -webkit-text-stroke-color: rgba($accent-color, 0.7);
+      }
     }
   }
 
+  .pillarNumber {
+    position: absolute;
+    top: -6px;
+    right: 14px;
+    color: transparent;
+    font-family: $display-font-family;
+    font-size: 7.5rem;
+    line-height: 1;
+    pointer-events: none;
+    -webkit-text-stroke: 1.5px rgba($light-color, 0.1);
+    transition: -webkit-text-stroke-color $medium-animation;
+  }
+
   .pillarIcon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid $accent-color;
     color: $accent-color;
-    font-size: 30px;
-    display: block;
+    font-size: 20px;
     line-height: 1;
   }
 
@@ -74,24 +107,27 @@
   }
 
   .pillarCta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: $padding-xs;
+    padding: $padding-sm 0 0;
+    border: 0;
+    border-top: 1px solid $color-border-subtle;
     background: none;
-    border: none;
-    padding: 0;
-    font-size: $font-size-button;
-    font-weight: 600;
     color: $accent-color;
-    letter-spacing: $letter-spacing-nav;
+    font-family: $display-font-family;
+    font-size: max(0.8rem, #{$font-size-button});
+    letter-spacing: $letter-spacing-eyebrow;
     line-height: $line-height-label;
+    text-align: left;
     text-transform: uppercase;
     cursor: pointer;
-    transition: opacity $medium-animation;
-    font-family: $default-font-family;
-    text-align: left;
-    align-self: flex-start;
+    @include focusRing;
 
-    &:hover {
-      opacity: 0.75;
-      text-decoration: underline;
+    @include hover {
+      color: $light-color;
     }
   }
 

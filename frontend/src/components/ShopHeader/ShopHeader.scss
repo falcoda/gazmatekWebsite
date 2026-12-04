@@ -64,11 +64,20 @@
 
   .cartLink {
     @include ctaButton;
+    display: inline-flex;
+    align-items: center;
+    gap: $padding-xs;
     flex-shrink: 0;
+    min-height: 0;
     margin-left: auto;
     padding: 8px 14px;
     border-color: $color-border-subtle;
     color: $color-text-primary;
+
+    // Compact link with an icon and a counter: no arrow cell.
+    &::after {
+      content: none;
+    }
 
     svg {
       font-size: 1.1em;

@@ -7,6 +7,8 @@ export interface MailPayload {
   subject: string;
   text: string;
   html?: string;
+  /** Optional Reply-To address (a single, already validated email). */
+  replyTo?: string;
 }
 
 export interface MailerService {

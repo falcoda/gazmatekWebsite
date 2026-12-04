@@ -1,0 +1,85 @@
+// Building blocks shared by the bands of the rental page. A module does not
+// see the tokens Vite injects into the entry file, so it loads its own.
+@use "../../assets/styles/variables" as *;
+@use "../../assets/styles/typography" as *;
+@use "../../assets/styles/mixins" as *;
+
+/// Centred column of a full-bleed band, with the gutters of the other pages.
+@mixin rentalWrap {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1480px;
+  margin-inline: auto;
+  padding-inline: $link-padding;
+
+  @include maxScreen($breakpoint-sm) {
+    padding-inline: $link-padding-mobile;
+  }
+}
+
+/// Vertical rhythm of a band.
+@mixin rentalBand {
+  padding-block: clamp(56px, 8vw, 104px);
+}
+
+/// Small uppercase label above a title.
+@mixin rentalEyebrow {
+  margin: 0;
+  color: $accent-color;
+  font-family: $display-font-family;
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+  line-height: $line-height-label;
+  text-transform: uppercase;
+}
+
+/// Title of a band: Anton, uppercase, tight.
+@mixin rentalTitle {
+  margin: 0;
+  color: $primary-font;
+  font-family: $display-font-family;
+  font-size: clamp(1.7rem, 3.6vw, 2.7rem);
+  font-weight: 400;
+  letter-spacing: $letter-spacing-nav;
+  line-height: $line-height-display;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+/// Running text under a title.
+@mixin rentalText {
+  margin: 0;
+  color: $tertiary-font;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  line-height: $line-height-body;
+}
+
+/// Head of a band: eyebrow and title on the left, text on the right.
+@mixin rentalHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: $padding-md $padding-xl;
+  margin-bottom: clamp($padding-md, 4vw, 56px);
+
+  .headingMain {
+    display: grid;
+    gap: $padding-sm;
+  }
+
+  .headingEyebrow {
+    @include rentalEyebrow;
+  }
+
+  .headingTitle {
+    @include rentalTitle;
+    max-width: 18ch;
+  }
+
+  .headingText {
+    @include rentalText;
+    max-width: 46ch;
+  }
+}
