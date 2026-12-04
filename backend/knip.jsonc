@@ -1,0 +1,42 @@
+{
+  // Dead-code check for the backend (`npm run knip`): unused files, exports,
+  // types and dependencies. Every ignore below is narrow and justified; do not
+  // add a broad one to get a change through: delete the dead code instead.
+  // An export kept on purpose as template API for downstream projects carries
+  // a `/** @public <reason> */` JSDoc tag, which knip honours.
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // knip also derives entries from the package.json scripts:
+  // src/db/migrate.ts, src/db/seed.ts and src/db/generatePgTypedConfig.ts
+  // (ts-node scripts), and the Jest plugin picks up tests/**/*.test.ts, setup
+  // files and jest configs. Listing them again would only trigger "redundant
+  // entry" hints. src/index.ts is listed: the server entry is run as the built
+  // dist/index.js (package.json main, Dockerfile), and tsconfig.json's rootDir
+  // (the whole package, for type checking) no longer maps dist/ back to src/.
+  "entry": ["scripts/*.{ts,js}", "src/index.ts"],
+  "project": ["src/**/*.ts", "scripts/**/*.{ts,js}", "tests/**/*.ts"],
+  "ignore": [
+    // Embedded library submodule, managed in its own repository.
+    "src/covaltech-tsnode-backend/**",
+  ],
+  // A type or interface used in its own module's exported signatures stays
+  // exported so callers can name it (e.g. MembershipContext, the type of
+  // req.membership in types/requestTypes.ts).
+  "ignoreExportsUsedInFile": { "interface": true, "type": true },
+  "ignoreIssues": {
+    // pgtyped output (Rule 0): every query file exports its param/result
+    // interfaces whether or not a service uses them. Never hand-edit them.
+    "src/db/query/**/*.types.ts": ["exports", "types"],
+    // Public entry points of the optional services (docs/agents/
+    // platform-services.md): they re-export the payload/service types that
+    // downstream code needs to call getXxxService().
+    "src/services/{mailer,notifications,storage}/index.ts": ["types"],
+    // Classes and singletons are exported both named (tests, `import type`)
+    // and default (domain assemblers, docs/agents/architecture-and-resources.md
+    // > Controller structure rules).
+    "src/{controllers,services}/**/*.ts": ["duplicates"],
+    "src/db/dbConnect.ts": ["duplicates"],
+    // One named contract per HTTP operation (Rule 5), even when two operations
+    // share a shape: getExampleByIdResponseSchema = exampleCreatedItemSchema.
+    "src/schemas/**/*.ts": ["duplicates"],
+  },
+}

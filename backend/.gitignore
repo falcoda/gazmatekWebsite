@@ -1,2 +1,6 @@
-src/build-frontend
-src/build-admin
+src/build
+# Stryker (npm run test:mutation): reports, incremental state, sandbox copies.
+reports/
+stryker-tmp/
+# Jest coverage reports (npm run test:coverage).
+coverage/

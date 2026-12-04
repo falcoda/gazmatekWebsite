@@ -1,17 +1,29 @@
+// Type-checking config for the whole package (editor, `tsc --noEmit`, ts-jest,
+// the agents' Stop check): application, tests and scripts. It never emits (a
+// bare `tsc` would write dist/src/index.js, not package.json's dist/index.js):
+// the build compiles src/ only, through tsconfig.build.json.
 {
   "compilerOptions": {
     "target": "es6",
     "module": "commonjs",
-    "lib": ["dom", "es6", "es2017", "esnext.asynciterable"],
+    // ES2023 built-ins (toSorted, replaceAll, …) are native on the Node >= 22
+    // runtime (package.json engines); `target` only controls emitted syntax.
+    "lib": ["dom", "es2023"],
     "sourceMap": true,
-    "outDir": "./dist",
+    "noEmit": true,
+    "rootDir": ".",
     "skipLibCheck": true,
+    // TS 6 deprecates the classic "node" (node10) resolution and "baseUrl";
+    // both still work and are kept here, silenced until the TS 7 migration.
+    "ignoreDeprecations": "6.0",
     "moduleResolution": "node",
+    // TS 6 no longer auto-discovers ambient @types globals the way ts-jest
+    // relies on, so the global test runner names (describe/it/expect) and Node
+    // globals must be listed explicitly. Module-scoped @types (express, pg, …)
+    // are still resolved through their imports regardless of this list.
+    "types": ["node", "jest"],
     "removeComments": true,
-    "noImplicitAny": true,
-    "strictNullChecks": true,
-    "strictFunctionTypes": true,
-    "noImplicitThis": true,
+    "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noImplicitReturns": true,
@@ -22,8 +34,11 @@
     "experimentalDecorators": true,
     "resolveJsonModule": true,
     "baseUrl": ".",
-    "types": ["jest"]
+    "paths": {
+      "@src/*": ["./src/*"],
+      "@lib/*": ["./src/covaltech-tsnode-backend/*"]
+    }
   },
   "exclude": ["node_modules"],
-  "include": ["./src/**/*.tsx", "./src/**/*.ts"]
+  "include": ["./src/**/*.ts", "./tests/**/*.ts", "./scripts/**/*.ts"]
 }

@@ -1,0 +1,19 @@
+[
+  {
+    "type": "dependency",
+    "from": "src/controllers/health/healthController.ts",
+    "to": "src/db/query/health/checkDatabaseReady.ts",
+    "unresolvedTo": "@src/db/query/health/checkDatabaseReady",
+    "dependencyTypes": [
+      "aliased",
+      "aliased-tsconfig",
+      "aliased-tsconfig-base-url",
+      "local",
+      "import"
+    ],
+    "rule": {
+      "severity": "error",
+      "name": "controllers-no-sql"
+    }
+  }
+]
