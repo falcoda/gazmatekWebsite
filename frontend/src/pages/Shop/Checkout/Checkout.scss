@@ -168,9 +168,15 @@
   .editButton {
     @include ctaButton;
     flex-shrink: 0;
+    min-height: 0;
     padding: 8px 14px;
     border-color: $color-border-subtle;
     color: $color-text-primary;
+
+    // Compact action with its own icon: no arrow cell.
+    &::after {
+      content: none;
+    }
   }
 
   .payButton {

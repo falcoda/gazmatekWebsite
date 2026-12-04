@@ -9,26 +9,18 @@
 }
 
 .productCard {
+  @include stageCard;
   display: flex;
   flex-direction: column;
   height: 100%;
-  border-radius: $radius-large;
+  overflow: hidden;
   color: $color-text-primary;
   text-decoration: none;
   @include focusRing;
 
   @include hover {
-    .productImage {
-      border-color: rgba($color-accent, 0.5);
-    }
-
     .productImage img {
       transform: scale(1.04);
-    }
-
-    h2,
-    h3 {
-      color: $color-accent;
     }
   }
 
@@ -36,10 +28,7 @@
     position: relative;
     overflow: hidden;
     aspect-ratio: 4 / 5;
-    border: 1px solid $color-border-subtle;
-    border-radius: $radius-large;
     background: $color-card-surface;
-    transition: border-color $medium-animation;
 
     img {
       width: 100%;
@@ -59,10 +48,10 @@
 
     .productBadge {
       position: absolute;
-      top: $padding-sm;
-      left: $padding-sm;
-      padding: $padding-xxxs $padding-xs;
-      border-radius: $radius-small;
+      top: 0;
+      left: 0;
+      padding: $padding-xxs $padding-xs $padding-xxxs;
+      border-radius: 0;
       background: $color-danger;
       color: $color-text-primary;
       font-size: $font-size-body-sm;
@@ -76,29 +65,22 @@
     }
   }
 
-  .productInfo {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: $padding-sm;
-    padding-top: $padding-sm;
+  .productTitle {
+    margin: 0;
+    padding: $padding-sm $padding-sm $padding-xs;
+    font-size: clamp(1.1rem, 1.8vw, 1.4rem);
+    font-weight: 400;
+    letter-spacing: $letter-spacing-nav;
+    line-height: $line-height-display;
+    text-transform: uppercase;
+  }
 
-    h2,
-    h3 {
-      margin: 0;
-      font-size: $font-size-body-lg;
-      font-weight: 400;
-      letter-spacing: $letter-spacing-nav;
-      line-height: $line-height-label;
-      text-transform: uppercase;
-      transition: color $medium-animation;
-    }
+  .productSpecs {
+    @include stageSpecs;
+    margin-top: auto;
 
     .productPrice {
-      flex-shrink: 0;
-      margin: 0;
-      color: $color-text-secondary;
-      font-size: $font-size-body-md;
+      color: $color-accent;
       font-variant-numeric: tabular-nums;
     }
   }
@@ -107,11 +89,6 @@
 @include maxScreen($breakpoint-sm) {
   .productGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: $padding-md $padding-sm;
-  }
-
-  .productCard .productInfo {
-    flex-direction: column;
-    gap: $padding-xxxs;
+    gap: $padding-sm;
   }
 }

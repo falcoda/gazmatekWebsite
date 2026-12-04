@@ -1,0 +1,133 @@
+@use "../servicesMixins" as *;
+
+.fabrication {
+  @include rentalBand;
+  @include ghostText("Fabrication", "Atelier Son");
+  border-top: 1px solid $border-color;
+  // `clip` instead of the mixin's `hidden`: it clips the lettering without
+  // making the band a scroll container, so the sticky text keeps sticking.
+  overflow: clip;
+
+  .fabricationGrid {
+    @include rentalWrap;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    align-items: start;
+    gap: clamp($padding-lg, 5vw, 72px);
+
+    // Too narrow for a text column beside the mosaic: the text goes above.
+    @include maxScreen($breakpoint-md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .fabricationText {
+    position: sticky;
+    top: calc(#{$navbar-height-sm} + #{$padding-lg});
+    display: grid;
+    gap: $padding-md;
+
+    @include maxScreen($breakpoint-md) {
+      position: static;
+    }
+  }
+
+  .fabricationEyebrow {
+    @include rentalEyebrow;
+  }
+
+  .fabricationTitle {
+    @include rentalTitle;
+  }
+
+  .fabricationLead {
+    @include rentalText;
+    max-width: 42ch;
+  }
+
+  .fabricationPoints {
+    display: grid;
+    margin: $padding-xxs 0 0;
+    padding: 0;
+    border-top: 1px solid $border-color;
+    list-style: none;
+
+    li {
+      padding-block: $padding-sm;
+      border-bottom: 1px solid $border-color;
+      font-size: 0.95rem;
+      letter-spacing: $letter-spacing-nav;
+      text-transform: uppercase;
+    }
+  }
+
+  .mosaic {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $padding-sm;
+
+    figure {
+      position: relative;
+      margin: 0;
+      overflow: hidden;
+      border: 1px solid $border-color;
+      background-color: $color-bg-surface;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    figcaption {
+      position: absolute;
+      bottom: $padding-xs;
+      left: $padding-xs;
+      max-width: calc(100% - #{2 * $padding-xs});
+      padding: 5px $padding-xs;
+      background-color: rgba($primary-color, 0.82);
+      font-size: 0.75rem;
+      letter-spacing: $letter-spacing-eyebrow;
+      text-transform: uppercase;
+
+      b {
+        color: $accent-color;
+        font-weight: 400;
+      }
+    }
+
+    .wide {
+      grid-column: span 2;
+      aspect-ratio: 3 / 2;
+    }
+
+    .tall {
+      grid-row: span 2;
+    }
+
+    .square {
+      aspect-ratio: 1;
+    }
+
+    // The tall shot closing the block stands in the right column, so the
+    // numbers read in order: the block's left part, then that column.
+    .tallRight {
+      grid-row: 1 / span 2;
+      grid-column: 3;
+    }
+
+    // Two columns: the wide shot runs across, the others pair up as portraits.
+    @include maxScreen($breakpoint-sm) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .tall,
+      .square {
+        grid-row: auto;
+        grid-column: auto;
+        aspect-ratio: 3 / 4;
+      }
+    }
+  }
+}

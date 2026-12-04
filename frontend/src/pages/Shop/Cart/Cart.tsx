@@ -2,7 +2,7 @@ import "./Cart.scss";
 
 import toast from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { FiArrowRight, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
 import { Link } from "react-router-dom";
 
 import Container from "@/components/Container/Container";
@@ -104,7 +104,6 @@ const Cart = () => {
                 to={buildLocalizedPath(language, PAGES.shopCheckout)}
               >
                 {t("shop.checkout")}
-                <FiArrowRight aria-hidden />
               </Link>
               <Link className="textLink" to={shopPath}>
                 {t("shop.continueShopping")}

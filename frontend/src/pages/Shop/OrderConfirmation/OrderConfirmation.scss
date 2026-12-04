@@ -53,7 +53,13 @@
     .downloadLink {
       @include ctaButtonPrimary;
       flex-shrink: 0;
+      min-height: 0;
       padding: 8px 14px;
+
+      // Compact action with its own icon: no arrow cell.
+      &::after {
+        content: none;
+      }
 
       &.disabled {
         border-color: $color-card-surface;

@@ -1,0 +1,112 @@
+@use "../../servicesMixins" as *;
+
+// Opaque: the scroll line passes behind these cards.
+.systemCard {
+  @include stageCard;
+  display: grid;
+  // `minmax(0, ...)`: the drawing must not widen the card past its column.
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  background-color: $color-bg-surface;
+
+  .systemShot {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    padding: $padding-lg $padding-lg 0;
+    background-color: $primary-color;
+  }
+
+  .speakerStack {
+    width: 100%;
+  }
+
+  .systemBody {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $padding-sm;
+    padding: $padding-md-2 $padding-lg $padding-lg;
+  }
+
+  .systemName {
+    margin: 0;
+    font-family: $display-font-family;
+    font-size: 1.3rem;
+    font-weight: 400;
+    letter-spacing: $letter-spacing-nav;
+    line-height: $line-height-display;
+    text-transform: uppercase;
+  }
+
+  // The audience the system is sized for.
+  .systemCapacity {
+    margin: 0;
+    color: $accent-color;
+    font-size: 0.8rem;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+  }
+
+  .systemItems {
+    display: grid;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid $border-color;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: $padding-xxxs $padding-xs;
+      padding-block: 11px;
+      border-bottom: 1px solid $border-color;
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+    }
+
+    li:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .toBeConfirmed {
+    padding: 1px $padding-xxs;
+    border: 1px solid $color-warning;
+    color: $color-warning;
+    font-size: 0.7rem;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+  }
+
+  // A speaker of the list: lights its part of the drawing up (`lit` while
+  // that part is pointed at, from the list or the drawing).
+  .partButton {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-decoration: underline dotted $secondary-font;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    @include focusRing;
+
+    @include hover {
+      color: $accent-color;
+    }
+
+    &:focus-visible,
+    &.lit,
+    &[aria-pressed="true"] {
+      color: $accent-color;
+    }
+  }
+}

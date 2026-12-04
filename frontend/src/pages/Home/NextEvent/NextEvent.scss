@@ -101,30 +101,13 @@
   .flyer {
     width: 100%;
     height: auto;
-    border-radius: $radius-medium;
-    box-shadow: 0 20px 60px rgba($color-bg-base, 0.6);
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .eventCta {
+    @include ctaButtonPrimary;
     margin-top: $padding-sm;
-    padding: 12px 32px;
-    font-size: $font-size-button;
-    font-weight: 600;
-    letter-spacing: $letter-spacing-nav;
-    line-height: $line-height-label;
-    text-transform: uppercase;
-    background: $accent-color;
-    color: $primary-color;
-    border: 2px solid $accent-color;
-    border-radius: $radius-medium;
-    cursor: pointer;
-    transition: all $medium-animation;
-    font-family: $default-font-family;
-
-    &:hover {
-      background: $color-transparent;
-      color: $accent-color;
-    }
   }
 
   // Archive fallback
@@ -153,20 +136,10 @@
     }
 
     .archiveCard {
-      background: $materials-color;
-      border: 1px solid $border-color;
-      border-radius: $radius-large;
+      @include stageCard;
       overflow: hidden;
       cursor: pointer;
-      transition:
-        border-color $medium-animation,
-        transform $medium-animation;
       text-align: left;
-
-      &:hover {
-        border-color: $accent-color;
-        transform: translateY(-4px);
-      }
 
       .archiveCardPoster {
         aspect-ratio: 3 / 4;

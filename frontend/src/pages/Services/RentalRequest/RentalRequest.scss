@@ -1,0 +1,33 @@
+@use "../servicesMixins" as *;
+
+.rentalRequest {
+  @include rentalBand;
+  @include ghostText("Contact", "Location Sono");
+  border-top: 1px solid $border-color;
+
+  .requestWrap {
+    @include rentalWrap;
+    display: grid;
+    justify-items: start;
+    gap: $padding-sm;
+  }
+
+  .requestEyebrow {
+    @include rentalEyebrow;
+  }
+
+  .requestTitle {
+    @include rentalTitle;
+    max-width: 20ch;
+  }
+
+  .requestText {
+    @include rentalText;
+    max-width: 52ch;
+    margin-bottom: $padding-sm;
+  }
+
+  .requestCta {
+    @include ctaButtonPrimary;
+  }
+}

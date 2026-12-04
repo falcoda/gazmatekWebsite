@@ -1,4 +1,6 @@
 .aboutUs {
+  @include lightLeaks;
+
   .hero {
     position: relative;
     height: 50vh;

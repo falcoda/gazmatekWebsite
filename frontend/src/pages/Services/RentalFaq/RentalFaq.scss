@@ -1,0 +1,11 @@
+@use "../servicesMixins" as *;
+
+.rentalFaq {
+  @include rentalBand;
+  border-top: 1px solid $border-color;
+  background-color: $materials-color;
+
+  .faqWrap {
+    @include rentalWrap;
+  }
+}

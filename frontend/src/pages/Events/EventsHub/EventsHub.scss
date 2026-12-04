@@ -1,6 +1,6 @@
 .eventsHub {
   .hero {
-    position: relative;
+    @include ghostText("Events Gazmatek", "Free Party Tekno Sound System");
     padding-top: 140px;
     padding-bottom: 52px;
     text-align: center;
@@ -62,24 +62,14 @@
   .block {
     position: relative;
     overflow: hidden;
-    border-radius: $radius-large;
-    border: 1px solid rgba($light-color, 0.08);
+    @include stageCard;
     min-height: 460px;
     cursor: pointer;
     text-align: left;
-    background: none;
     padding: 0;
     width: 100%;
-    transition:
-      border-color $medium-animation,
-      transform $medium-animation,
-      box-shadow $medium-animation;
 
-    &:hover {
-      border-color: rgba($blue-color, 0.5);
-      transform: translateY(-6px);
-      box-shadow: 0 32px 80px rgba($primary-color, 0.4);
-
+    @include hover {
       .blockBgImage {
         transform: scale(1.05);
       }
@@ -158,11 +148,10 @@
     letter-spacing: $letter-spacing-eyebrow;
     line-height: $line-height-label;
     text-transform: uppercase;
-    color: $blue-color;
-    background: rgba($blue-color, 0.16);
-    border: 1px solid rgba($blue-color, 0.22);
-    padding: 6px 14px;
-    border-radius: 999px;
+    color: $color-bg-base;
+    background: $color-accent;
+    padding: 6px 12px 4px;
+    border-radius: 0;
   }
 
   .blockTitle {

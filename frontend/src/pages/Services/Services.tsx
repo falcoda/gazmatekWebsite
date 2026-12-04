@@ -1,23 +1,29 @@
 import "./Services.scss";
 
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
 
-import EquipmentCard from "@/components/EquipmentCard/EquipmentCard";
 import SeoHead from "@/components/SeoHead/SeoHead";
-import { PAGES } from "@/config/pages";
-import { EQUIPMENT_ITEMS, SERVICE_OFFERS } from "@/content/equipment";
-import { SERVICES_INTRO } from "@/content/site";
-import { getLocalizedText } from "@/content/types";
-import useScrollAnimation from "@/hooks/useScrollAnimation";
+import {
+  RENTAL_PHOTOS,
+  SYSTEM_WIDE_PHONE_POSITION,
+} from "@/config/rentalPhotos";
 import type { AppLanguage } from "@/i18n/config";
-import { buildLocalizedPath } from "@/i18n/routing";
 
+import Fabrication from "./Fabrication/Fabrication";
+import PhotoBand from "./PhotoBand/PhotoBand";
+import RentalFaq from "./RentalFaq/RentalFaq";
+import RentalRequest from "./RentalRequest/RentalRequest";
+import SystemAssembly from "./SystemAssembly/SystemAssembly";
+import SystemsSheet from "./SystemsSheet/SystemsSheet";
+
+/**
+ * "Location": the sound system (assembly, fabrication, the configurations),
+ * the questions organisers ask and the way to make a request (the contact
+ * page, with the `rental` subject).
+ */
 const Services = () => {
   const { i18n, t } = useTranslation();
   const language = (i18n.resolvedLanguage ?? "fr") as AppLanguage;
-
-  useScrollAnimation();
 
   return (
     <div className="servicesPage">
@@ -27,68 +33,29 @@ const Services = () => {
         language={language}
       />
 
-      {/* Hero */}
-      <section className="hero fi">
-        <p className="eyebrow">{t("servicesPage.heroEyebrow")}</p>
-        <h1 className="heroTitle">
-          {getLocalizedText(SERVICES_INTRO.title, language)}
-        </h1>
-        <p className="heroBody">
-          {getLocalizedText(SERVICES_INTRO.body, language)}
-        </p>
-      </section>
+      <header className="rentalHero">
+        <div className="heroWrap">
+          <p className="heroEyebrow">{t("servicesPage.heroEyebrow")}</p>
+          <h1 className="heroTitle">{t("rentalPage.title")}</h1>
+          <p className="heroLead">{t("rentalPage.lead")}</p>
+          <p className="heroIntro">{t("rentalPage.intro")}</p>
+        </div>
+      </header>
 
-      {/* Offers */}
-      <section className="section fi">
-        <div className="sectionHead">
-          <p className="eyebrow">{t("servicesPage.offersEyebrow")}</p>
-          <h2 className="sectionTitle">{t("servicesPage.offersTitle")}</h2>
-        </div>
-        <div className="offerGrid">
-          {SERVICE_OFFERS.map((offer) => (
-            <article key={offer.id} className="offerCard">
-              <div className="offerIndex" aria-hidden="true" />
-              <h3 className="offerTitle">
-                {getLocalizedText(offer.title, language)}
-              </h3>
-              <p className="offerDesc">
-                {getLocalizedText(offer.description, language)}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <PhotoBand
+        image={RENTAL_PHOTOS.systemWide}
+        phonePosition={SYSTEM_WIDE_PHONE_POSITION}
+        alt={t("rentalPage.soundHire.imageAlt")}
+        title={t("rentalPage.soundHire.title")}
+        text={t("rentalPage.soundHire.text")}
+        eager
+      />
 
-      {/* Equipment grid */}
-      <section className="section dark fi">
-        <div className="sectionHead">
-          <p className="eyebrow">{t("servicesPage.equipmentEyebrow")}</p>
-          <h2 className="sectionTitle">{t("servicesPage.equipmentTitle")}</h2>
-          <p className="sectionSubtitle">
-            {t("servicesPage.equipmentSubtitle")}
-          </p>
-        </div>
-        <div className="equipmentGrid">
-          {EQUIPMENT_ITEMS.map((item) => (
-            <EquipmentCard key={item.id} item={item} />
-          ))}
-        </div>
-      </section>
-
-      {/* Quote CTA */}
-      <section className="quoteSection fi">
-        <div className="quoteContent">
-          <p className="eyebrow">{t("servicesPage.quoteEyebrow")}</p>
-          <h2 className="quoteTitle">{t("servicesPage.quoteTitle")}</h2>
-          <p className="quoteBody">{t("servicesPage.quoteBody")}</p>
-          <Link
-            to={`${buildLocalizedPath(language, PAGES.contact)}?subject=quote`}
-            className="quoteCta"
-          >
-            {t("servicesPage.quoteCta")}
-          </Link>
-        </div>
-      </section>
+      <SystemAssembly />
+      <Fabrication />
+      <SystemsSheet />
+      <RentalFaq />
+      <RentalRequest language={language} />
     </div>
   );
 };

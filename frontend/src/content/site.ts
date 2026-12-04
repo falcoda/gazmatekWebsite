@@ -33,15 +33,6 @@ export const CONTACT_INTRO = {
   ),
 };
 
-export const SERVICES_INTRO = {
-  title: createLocalizedText("Partenaire technique", "Technical partner"),
-  eyebrow: createLocalizedText("Services & location", "Services & rental"),
-  body: createLocalizedText(
-    "Gazmatek met son parc materiel et son expertise terrain au service de vos evenements. Location de systeme son, reglage, restauration d'enceintes ou conception de line-up : un seul interlocuteur, du montage au rappel.",
-    "Gazmatek puts its equipment inventory and field expertise at the service of your events. Sound system rental, tuning, speaker restoration or line-up curation: one point of contact, from setup to encore.",
-  ),
-};
-
 export const SITE_NAVIGATION: SiteNavigationItem[] = [
   {
     id: "home",

@@ -1,5 +1,6 @@
 .collectiveIntro {
   background: $primary-color;
+  @include ghostText("Depuis 2016 Gazmatek", "Free Party Tekno Bruxelles");
   @include linkPadding;
   padding-top: 80px;
   padding-bottom: 80px;

@@ -1,0 +1,27 @@
+// Stacking: the host's background < the ribbon < the host's other children
+// (the opaque cards). `isolation` keeps these layers inside the host.
+.ribbonHost {
+  position: relative;
+  isolation: isolate;
+
+  > :not(.ribbonLine) {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.ribbonLine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+
+  .ribbonPath {
+    fill: none;
+    stroke: $accent-color;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
+}

@@ -3,5 +3,5 @@ export const SOCIAL_LINKS = {
   instagram: "https://www.instagram.com/gazmatek/",
   facebook: "https://www.facebook.com/GZK6tm/",
   youtube: "https://www.youtube.com/@gazmatekrecords",
-  email: "gazmatek@gmail.com",
+  email: "contact@gazmatek.com",
 };

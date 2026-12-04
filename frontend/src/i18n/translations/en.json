@@ -69,6 +69,22 @@
     "subjectsLabel": "Types of requests",
     "contextLeft": "Booking, sound rental, artist request, partnership, or a first conversation — one clear contact point.",
     "responseTime": "Reply within 48h",
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "message": "Message",
+      "send": "Send",
+      "sending": "Sending",
+      "sentTitle": "Message sent",
+      "sentText": "Thanks, we got your message. We reply within 48h at the address you gave.",
+      "sendAnother": "Send another message",
+      "failed": "Your message could not be sent. Try again in a moment, or email us directly.",
+      "errors": {
+        "name": "Enter your name.",
+        "email": "Enter a valid email address.",
+        "message": "Your message must be at least {{count}} characters."
+      }
+    },
     "subjects": {
       "booking": "Event booking",
       "rental": "Sound rental",
@@ -92,6 +108,10 @@
     "pageTitle": "Our Artists",
     "pageSubtitle": "Discover the resident artists of the Gazmatek collective",
     "discover": "Discover",
+    "styleLabel": "Style",
+    "statusLabel": "Status",
+    "resident": "Resident",
+    "guest": "Guest",
     "backToList": "Back to artists",
     "linksTitle": "Find them online",
     "linksTitleFemale": "Find them online",
@@ -136,6 +156,8 @@
     "backToHub": "Back to the events hub",
     "noUpcoming": "No verified future date is available in the current sources. The archive remains the best starting point to explore Gazmatek history.",
     "moreInfo": "Open event page",
+    "dateLabel": "Date",
+    "placeLabel": "Place",
     "archivesPageTitle": "Archive",
     "archivesSubtitle": "A lightweight vertical timeline fed by normalized events and real visuals instead of a raw file dump.",
     "archiveEntryRich": "Rich archive entry",
@@ -248,18 +270,170 @@
   "servicesPage": {
     "seoTitle": "Services & Rental | Gazmatek",
     "seoDescription": "Sound system rental, tuning, speaker restoration and line-up curation. Gazmatek equipment available for your events.",
-    "heroEyebrow": "Services & rental",
-    "offersEyebrow": "What we do",
-    "offersTitle": "Our services",
-    "equipmentEyebrow": "Equipment inventory",
-    "equipmentTitle": "Available gear",
-    "equipmentSubtitle": "Catalogue sourced from the legacy inventory, photographed and verified.",
-    "specsLabel": "Specifications",
-    "quoteEyebrow": "Work with us",
-    "quoteTitle": "Request a quote",
-    "quoteBody": "For any rental, tuning, or quote request, the contact form is the single entry point. Include your event type and the gear you need in your message.",
-    "quoteCta": "Contact Gazmatek",
-    "noSpecs": "Specifications being documented"
+    "heroEyebrow": "Services & rental"
+  },
+  "rentalPage": {
+    "title": "Sound hire & services",
+    "lead": "A sound system set up and tuned by a technician.",
+    "intro": "Gazmatek makes its sound system, its equipment and the know-how of its technical team available to other event organisers.",
+    "soundHire": {
+      "title": "Sound system hire",
+      "text": "Gazmatek makes its sound system available to other projects, set up and tuned by its technical team.",
+      "imageAlt": "The 12 subs sound system at Free Tekno 2026, La Fabriek: a wall of subwoofers and heads each side of the booth, seen from afar"
+    },
+    "assembly": {
+      "label": "Sound systems",
+      "title": "A sound system maintained by the team, set up with a technician.",
+      "switchLabel": "Configuration shown",
+      "switchBefore": "Configuration",
+      "switchAfter": "subs"
+    },
+    "built": {
+      "label": "Technical know-how",
+      "title": "Speakers built and maintained by the team.",
+      "text": "Our team puts its field experience at the service of events. We repair and maintain audio equipment to extend its lifespan.",
+      "points": [
+        "Tuning of permanent and temporary sound systems",
+        "Speaker restoration and maintenance"
+      ],
+      "photos": [
+        {
+          "caption": "Cutting",
+          "alt": "A raw plywood panel with four rounded square cut-outs, on the workbench"
+        },
+        {
+          "caption": "Raw horn",
+          "alt": "A raw plywood horn cabinet, seen from the front on the workbench"
+        },
+        {
+          "caption": "Raw cabinets",
+          "alt": "Six cabinets and two horn heads in raw plywood, stacked in the workshop"
+        },
+        {
+          "caption": "Frame",
+          "alt": "A cabinet being assembled: plywood partitions around a white horn part"
+        }
+      ]
+    },
+    "sheet": {
+      "label": "Hire & services",
+      "title": "Sound systems",
+      "text": "Five sound system configurations, for 200 to 3,000 people. All the systems come with AdMark amplification, Allen & Heath SQ5 monitoring, all the cabling and a sound engineer. The 12 subs is also available with six EAW KF750 heads."
+    },
+    "macro": {
+      "title": "JMOD 2.0",
+      "text": "The heads of the 6 subs system, built by the team and lying on the top cabinet.",
+      "photos": [
+        {
+          "caption": "JMOD 2.0, three-quarter view",
+          "alt": "A JMOD 2.0 seen three-quarters, white horn and X-shaped slots"
+        },
+        {
+          "caption": "JMOD 2.0, horn",
+          "alt": "A JMOD 2.0 from the front, white horn"
+        },
+        {
+          "caption": "JMOD 2.0, the pair",
+          "alt": "Two JMOD 2.0 side by side on the cabinets"
+        }
+      ]
+    },
+    "field": {
+      "label": "In the field",
+      "photos": [
+        {
+          "title": "JMOD 2.0 on the cabinets",
+          "caption": "Indoors, under neon lights",
+          "alt": "Two JMOD 2.0 lying on two rows of subwoofers, under blue light and neon tubes"
+        },
+        {
+          "title": "Free TeKno Open Air",
+          "caption": "La Fabriek · 2026",
+          "alt": "Stacks set up in the courtyard of La Fabriek"
+        },
+        {
+          "title": "Gazmatek x Insolent",
+          "caption": "March 2026",
+          "alt": "A stack in a club, lit in purple, above the audience"
+        },
+        {
+          "title": "Zinneke Parade",
+          "caption": "Brussels · 2022",
+          "alt": "A stack set up on a Brussels square during the Zinneke Parade"
+        }
+      ]
+    },
+    "faq": {
+      "label": "Frequently asked questions",
+      "title": "Hiring the sound system",
+      "items": [
+        {
+          "question": "For how many people?",
+          "answer": "The 4 subs system covers 200 to 400 people, the 6 subs 500 to 800, the 12 subs 800 to 1,500 and the XXL system 2,000 to 3,000."
+        },
+        {
+          "question": "Is a sound engineer included?",
+          "answer": "Yes, for all the systems: they come with AdMark amplification, Allen & Heath SQ5 monitoring, all the cabling and a sound engineer who sets up and tunes the system."
+        },
+        {
+          "question": "How do I make a request?",
+          "answer": "Write to us through the contact form with the date, the venue, the expected audience and your technical needs: the team gets back to you."
+        }
+      ]
+    },
+    "request": {
+      "label": "Contact",
+      "title": "A hire or service request?",
+      "text": "Tell us about your project (date, venue, expected audience, technical needs) and we will get back to you.",
+      "button": "Write to us"
+    }
+  },
+  "systems": {
+    "titles": {
+      "four": "4 Subs System",
+      "six": "6 Subs System",
+      "twelve": "12 Subs System",
+      "twenty": "XXL 20 Subs System",
+      "twelveKf": "12 Subs + KF750 System"
+    },
+    "items": {
+      "tops": "{{count}} x SI2000 Tops",
+      "kicks": "{{count}} x SI2000 Kicks",
+      "subs": "{{count}} MTH4654 21″",
+      "subsLying": "{{count}} MTH4654 21″ lying, {{perSide}} per side",
+      "jmodOnTop": "{{count}} x JW Sound JMOD 2.0, lying on top",
+      "amplification": "AdMark Amplification",
+      "monitoring": "Allen & Heath SQ5 monitoring",
+      "cabling": "All cabling",
+      "engineer": "1 Sound Engineer",
+      "kf": "{{count}} x EAW KF750, {{perSide}} per side"
+    },
+    "drawings": {
+      "four": "4 subs stack: subwoofers, mid and high heads",
+      "six": "6 subs stack: two columns of 3 subwoofers lying down, two JMOD 2.0 on top",
+      "twelve": "12 subs stack: subwoofers, mid and high heads",
+      "twenty": "XXL 20 subs stack: one line of 20 subwoofers lying, 10 wide and 2 high, in mouth-to-mouth pairs, and two clusters of 3 EAW KF750 flown above it from Guil ULK-800XL lifting towers",
+      "twelveKf": "12 subs + KF750 stack: subwoofers, and two clusters of 3 EAW KF750 standing on them"
+    },
+    "steps": {
+      "subs": "Subwoofers",
+      "heads": "Mids and highs",
+      "amplification": "Amplification",
+      "monitoring": "Monitoring",
+      "cabling": "Cabling",
+      "engineer": "Sound engineer"
+    },
+    "capacities": {
+      "four": "200 to 400 people",
+      "six": "500 to 800 people",
+      "twelve": "800 to 1,500 people",
+      "twenty": "2,000 to 3,000 people"
+    },
+    "heads": {
+      "kf": "KF750"
+    },
+    "switchOption": "{{count}} + {{heads}}",
+    "toBeConfirmed": "to be confirmed"
   },
   "contactPage": {
     "title": "Contact"
@@ -283,6 +457,9 @@
     "loadError": "Could not load the shop. Please try again in a moment.",
     "from": "From",
     "soldOut": "Sold out",
+    "priceLabel": "Price",
+    "stockLabel": "Stock",
+    "inStock": "In stock",
     "digital": "Digital",
     "digitalInfo": "Digital product: download link by email as soon as you pay.",
     "back": "Back to the shop",

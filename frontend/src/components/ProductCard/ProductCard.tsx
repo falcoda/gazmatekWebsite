@@ -79,15 +79,27 @@ const ProductCard = ({ product, headingLevel = "h2" }: ProductCardProps) => {
           <span className="productBadge low">{t("shop.lastItems")}</span>
         )}
       </div>
-      <div className="productInfo">
-        <Heading>{text.title}</Heading>
-        {lowest !== null && (
-          <p className="productPrice">
-            {varies && <span>{t("shop.from")} </span>}
-            {formatPrice(lowest, "eur", language)}
-          </p>
-        )}
-      </div>
+      <Heading className="productTitle">{text.title}</Heading>
+      <dl className="productSpecs">
+        <div>
+          <dt>{t("shop.priceLabel")}</dt>
+          <dd className="productPrice">
+            {lowest === null
+              ? "-"
+              : `${varies ? `${t("shop.from")} ` : ""}${formatPrice(lowest, "eur", language)}`}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("shop.stockLabel")}</dt>
+          <dd>
+            {isSoldOut(product)
+              ? t("shop.soldOut")
+              : stock !== null && stock <= LOW_STOCK
+                ? t("shop.lastItems")
+                : t("shop.inStock")}
+          </dd>
+        </div>
+      </dl>
     </Link>
   );
 };
