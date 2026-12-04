@@ -1,0 +1,115 @@
+name: CI
+
+# Quality gate on pull requests: backend, shop and frontend must build (and
+# the backend pass its lint and tests) before a PR is merged. Make these jobs
+# required checks on `main`. The PROD deploy (deploiement-runner.yml) re-runs
+# the code checks on the self-hosted runner before building a release.
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6096
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least-privilege default GITHUB_TOKEN: these jobs only read the repo.
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, test, build)
+    # GitHub-hosted ephemeral runner, isolated from the self-hosted deploy
+    # runner. Fork PRs are skipped: they cannot read GH_TOKEN, needed for the
+    # backend submodule checkout.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          submodules: recursive
+          token: ${{ secrets.GH_TOKEN }}
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Lint backend
+        working-directory: backend
+        run: npm run lint
+
+      - name: Test backend
+        working-directory: backend
+        run: npm run test:coverage
+
+      - name: Build backend
+        working-directory: backend
+        run: npm run build
+
+  shop:
+    name: Shop (typecheck, image build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: shop/package-lock.json
+
+      - name: Install shop dependencies
+        working-directory: shop
+        run: npm ci
+
+      - name: Typecheck shop
+        working-directory: shop
+        run: npm run typecheck
+
+      # Builds the production image exactly as the deploy does (medusa build
+      # of the server and the admin included).
+      - name: Build the shop image
+        run: docker build --file shop/Dockerfile --tag gazmatek-shop:ci shop
+
+  frontend:
+    name: Frontend (build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build

@@ -1,0 +1,54 @@
+name: Detect Changes
+description: Detect whether files under one or more path prefixes changed since the release deployed on this host, with optional forced execution.
+inputs:
+  path_prefix:
+    description: Space-separated paths to watch, for example `backend/` or `frontend/ .nvmrc`
+    required: true
+  deployed_sha:
+    description: >-
+      Commit of the release currently deployed for this component (read from the
+      host). Empty, or unknown to this clone, means "deploy": nothing is known
+      to be in production.
+    required: false
+    default: ""
+  force_deploy:
+    description: Force the output to changed=true
+    required: false
+    default: "false"
+outputs:
+  changed:
+    description: Whether matching files changed
+    value: ${{ steps.detect.outputs.changed }}
+runs:
+  using: composite
+  steps:
+    - id: detect
+      shell: bash
+      # Pass all GitHub-context values through env vars and reference them as
+      # quoted shell variables — never interpolate ${{ ... }} directly into the
+      # script, which would be a shell-injection sink (CICD script injection).
+      #
+      # The base is the DEPLOYED commit, not the previous push (`github.event.before`):
+      # a push whose deploy failed or was cancelled must still be deployed by
+      # the next one, even if that next push touches another component.
+      env:
+        FORCE_DEPLOY: ${{ inputs.force_deploy }}
+        DEPLOYED_SHA: ${{ inputs.deployed_sha }}
+        CURRENT_SHA: ${{ github.sha }}
+        PATH_PREFIX: ${{ inputs.path_prefix }}
+      run: |
+        read -r -a PATHS <<< "$PATH_PREFIX"
+
+        if [ "$FORCE_DEPLOY" = "true" ]; then
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        if [ -z "$DEPLOYED_SHA" ] || ! git cat-file -e "$DEPLOYED_SHA^{commit}" 2> /dev/null; then
+          echo "No known deployed commit for $PATH_PREFIX: deploying it."
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        elif git diff --name-only "$DEPLOYED_SHA" "$CURRENT_SHA" -- "${PATHS[@]}" | grep -q .; then
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+        fi

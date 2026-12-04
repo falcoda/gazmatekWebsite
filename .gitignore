@@ -13,3 +13,18 @@ backend/.env
 backend/pgtyped.json
 old-website-assets
 
+
+# Docker stack: secrets, local data, deploy release pointer
+.env
+.env.prod
+!.env.example
+!shop/.env.test
+docker/data
+docker/.release
+logs
+
+# Webshop (Medusa)
+shop/.medusa
+shop/node_modules
+shop/uploads
+
