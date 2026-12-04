@@ -271,6 +271,66 @@
         }
       }
     },
+    "/api/contact": {
+      "post": {
+        "tags": [
+          "Contact"
+        ],
+        "summary": "Send a contact form message to the team (public)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Accepted (also returned when the honeypot field is filled, in which case nothing is sent)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many contact requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The notification could not be sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/example": {
       "post": {
         "tags": [
@@ -787,6 +847,50 @@
           "newPassword"
         ]
       },
+      "ContactBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Visitor name"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "description": "Visitor email, used as the reply-to of the notification"
+          },
+          "subject": {
+            "type": "string",
+            "enum": [
+              "booking",
+              "rental",
+              "artist",
+              "partnership",
+              "general"
+            ],
+            "description": "Reason of the contact"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 4000,
+            "description": "Visitor message"
+          },
+          "website": {
+            "description": "Honeypot, must stay empty: humans never see it, bots fill it. When filled the request is acknowledged but nothing is sent",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "subject",
+          "message"
+        ]
+      },
       "CreateExampleBody": {
         "type": "object",
         "properties": {
@@ -1004,6 +1108,20 @@
         },
         "required": [
           "user"
+        ],
+        "additionalProperties": false
+      },
+      "ContactResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true,
+            "description": "The request was accepted"
+          }
+        },
+        "required": [
+          "ok"
         ],
         "additionalProperties": false
       },

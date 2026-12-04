@@ -10,6 +10,7 @@ import {
   registerResponseSchema,
   resetPasswordBodySchema,
 } from "@src/schemas/auth";
+import { contactBodySchema, contactResponseSchema } from "@src/schemas/contact";
 import {
   createExampleBodySchema,
   createExampleResponseSchema,
@@ -34,6 +35,7 @@ import type { ZodOpenApiObject } from "zod-openapi";
 import { createDocument } from "zod-openapi";
 
 import { authPaths } from "./auth";
+import { contactPaths } from "./contact";
 import { examplePaths } from "./example";
 import { healthPaths } from "./health";
 import { organizationPaths } from "./organization";
@@ -71,6 +73,9 @@ export const COMPONENTS: Record<string, z.ZodType> = {
   UpdateExampleResponse: updateExampleResponseSchema,
   DeleteExampleBody: deleteExampleBodySchema,
   DeleteExampleResponse: deleteExampleResponseSchema,
+  // ── Contact ───────────────────────────────────────────────────────────────
+  ContactBody: contactBodySchema,
+  ContactResponse: contactResponseSchema,
   // ── Organization ──────────────────────────────────────────────────────────
   OrganizationItem: organizationItemSchema,
   OrganizationResponse: organizationResponseSchema,
@@ -111,6 +116,7 @@ const document: ZodOpenApiObject = {
   },
   paths: {
     ...authPaths,
+    ...contactPaths,
     ...examplePaths,
     ...organizationPaths,
     ...healthPaths,
