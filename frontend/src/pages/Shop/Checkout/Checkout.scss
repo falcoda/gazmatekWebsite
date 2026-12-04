@@ -1,0 +1,290 @@
+.checkoutPage {
+  .checkoutContent {
+    @include linkPadding;
+    width: 100%;
+    max-width: $shop-content-width;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    gap: $padding-xl * 1.5;
+    align-items: start;
+    padding-top: $padding-lg;
+    padding-bottom: 96px;
+  }
+
+  .checkoutEmpty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $padding-md;
+    color: $color-text-secondary;
+    font-size: $font-size-body-lg;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .primaryCta {
+    @include ctaButtonPrimary;
+  }
+
+  .checkoutSteps {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .checkoutStep {
+    padding: $padding-lg 0;
+    border-bottom: 1px solid $color-border-subtle;
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    h2 {
+      display: flex;
+      align-items: center;
+      gap: $padding-xs;
+      margin: 0 0 $padding-md;
+      color: $color-text-primary;
+      font-size: $font-size-body-lg;
+      font-weight: 400;
+      letter-spacing: $letter-spacing-eyebrow;
+      text-transform: uppercase;
+    }
+
+    .stepNumber {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border: 1px solid $color-accent;
+      border-radius: 50%;
+      color: $color-accent;
+      font-size: $font-size-body-md;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &.locked h2 {
+      margin-bottom: 0;
+      color: $color-text-secondary;
+
+      .stepNumber {
+        border-color: $color-border-subtle;
+        color: $color-text-secondary;
+      }
+    }
+
+    // The payment step keeps its button and hint visible while locked.
+    &.locked .payButton {
+      margin-top: $padding-md;
+    }
+  }
+
+  .stepForm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: $padding-sm $padding-md;
+
+    .wide,
+    .stepButton {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: $padding-xxxs;
+
+    span {
+      color: $color-text-secondary;
+      font-size: $font-size-body-md;
+      letter-spacing: $letter-spacing-nav;
+      text-transform: uppercase;
+    }
+
+    input,
+    select {
+      height: 44px;
+      padding: 0 $padding-sm;
+      border: 1px solid $color-border-subtle;
+      border-radius: $radius-medium;
+      background: $color-bg-surface;
+      color: $color-text-primary;
+      font-family: $default-font-family;
+      font-size: 16px;
+      letter-spacing: $letter-spacing-nav;
+      caret-color: $color-accent;
+      transition: border-color $medium-animation;
+
+      &:focus {
+        border-color: $color-accent;
+        outline: none;
+      }
+
+      &:focus-visible {
+        box-shadow: 0 0 0 3px rgba($color-accent, 0.25);
+      }
+    }
+  }
+
+  .stepButton {
+    @include ctaButton;
+    justify-self: start;
+    margin-top: $padding-xs;
+  }
+
+  .stepRecap {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $padding-md;
+
+    address {
+      display: flex;
+      flex-direction: column;
+      gap: $padding-xxxs;
+      color: $color-text-primary;
+      font-size: $font-size-body-lg;
+      font-style: normal;
+      letter-spacing: $letter-spacing-nav;
+      line-height: $line-height-body;
+
+      span + span {
+        color: $color-text-secondary;
+      }
+    }
+  }
+
+  .editButton {
+    @include ctaButton;
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-color: $color-border-subtle;
+    color: $color-text-primary;
+  }
+
+  .payButton {
+    @include ctaButtonPrimary;
+    width: 100%;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .stepMessage {
+    margin: $padding-sm 0 0;
+    color: $color-text-secondary;
+    font-size: $font-size-body-md;
+    letter-spacing: $letter-spacing-nav;
+    line-height: $line-height-body;
+  }
+
+  .shippingOptions {
+    display: flex;
+    flex-direction: column;
+    gap: $padding-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: $padding-sm;
+      min-height: 52px;
+      padding: 0 $padding-md;
+      border: 1px solid $color-border-subtle;
+      border-radius: $radius-medium;
+      color: $color-text-primary;
+      font-size: $font-size-body-lg;
+      letter-spacing: $letter-spacing-nav;
+      cursor: pointer;
+      transition:
+        border-color $medium-animation,
+        background $medium-animation;
+
+      @include hover {
+        border-color: rgba($color-accent, 0.5);
+      }
+
+      &.selected {
+        border-color: $color-accent;
+        background: rgba($color-accent, 0.08);
+      }
+
+      &:has(input:focus-visible) {
+        outline: 2px solid $color-accent;
+        outline-offset: 2px;
+      }
+
+      input {
+        margin: 0;
+        accent-color: $color-accent;
+      }
+
+      .optionName {
+        flex: 1;
+      }
+
+      .optionPrice {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+  }
+
+  .checkoutSummary {
+    position: sticky;
+    top: 140px;
+    padding: $padding-md;
+    border: 1px solid $color-border-subtle;
+    border-radius: $radius-large;
+    background: $color-bg-surface;
+
+    h2 {
+      margin: 0 0 $padding-md;
+      color: $color-text-primary;
+      font-size: $font-size-body-lg;
+      font-weight: 400;
+      letter-spacing: $letter-spacing-eyebrow;
+      text-transform: uppercase;
+    }
+  }
+}
+
+@include maxScreen($breakpoint-md-2) {
+  .checkoutPage {
+    .checkoutContent {
+      grid-template-columns: 1fr;
+      gap: $padding-lg;
+      padding-top: $padding-lg;
+      padding-bottom: 64px;
+    }
+
+    .checkoutSummary {
+      position: static;
+      order: -1;
+    }
+  }
+}
+
+@include maxScreen($breakpoint-sm) {
+  .checkoutPage {
+    .stepForm {
+      grid-template-columns: 1fr;
+    }
+
+    .field span,
+    .stepMessage {
+      font-size: $font-size-body-lg;
+    }
+  }
+}

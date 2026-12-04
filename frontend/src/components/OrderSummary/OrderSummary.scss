@@ -1,0 +1,83 @@
+.orderSummary {
+  color: $color-text-primary;
+
+  .summaryLines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .summaryLine {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: $padding-sm;
+    align-items: start;
+    padding: $padding-sm 0;
+    border-bottom: 1px solid $color-border-subtle;
+
+    &:first-child {
+      padding-top: 0;
+    }
+  }
+
+  .lineThumb {
+    overflow: hidden;
+    width: 56px;
+    height: 70px;
+    border-radius: $radius-small;
+    background: $color-card-surface;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: $color-border-subtle;
+      font-size: $font-size-body-sm;
+    }
+  }
+
+  .lineTitle {
+    margin: 0;
+    font-size: $font-size-body-lg;
+    letter-spacing: $letter-spacing-nav;
+    line-height: $line-height-label;
+    text-transform: uppercase;
+  }
+
+  .lineSubtitle {
+    margin: $padding-xxxs 0 0;
+    color: $color-text-secondary;
+    font-size: $font-size-body-md;
+    letter-spacing: $letter-spacing-nav;
+  }
+
+  .linePrice {
+    text-align: right;
+  }
+
+  .lineTotal {
+    margin: 0;
+    font-size: $font-size-body-lg;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .lineUnit {
+    margin: $padding-xxxs 0 0;
+    color: $color-text-secondary;
+    font-size: $font-size-body-sm;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .orderTotals {
+    margin-top: $padding-md;
+  }
+}

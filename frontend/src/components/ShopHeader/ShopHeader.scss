@@ -1,0 +1,121 @@
+.shopHeader {
+  @include linkPadding;
+  width: 100%;
+  max-width: $shop-content-width;
+  margin-inline: auto;
+  padding-top: 140px;
+
+  .shopBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $padding-md;
+    min-height: 40px;
+  }
+
+  .shopCrumbs {
+    min-width: 0;
+
+    ol {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: $padding-xxs;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: $padding-xxs;
+      min-width: 0;
+      color: $color-text-secondary;
+      font-size: $font-size-body-md;
+      letter-spacing: $letter-spacing-nav;
+      line-height: $line-height-label;
+      text-transform: uppercase;
+
+      svg {
+        flex-shrink: 0;
+        color: $color-border-subtle;
+      }
+    }
+
+    a {
+      color: $color-accent;
+      text-decoration: none;
+      transition: color $medium-animation;
+      @include focusRing;
+
+      @include hover {
+        color: $color-text-primary;
+      }
+    }
+
+    [aria-current="page"] {
+      overflow: hidden;
+      color: $color-text-primary;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .cartLink {
+    @include ctaButton;
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 8px 14px;
+    border-color: $color-border-subtle;
+    color: $color-text-primary;
+
+    svg {
+      font-size: 1.1em;
+    }
+
+    .cartCount {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.4em;
+      height: 1.4em;
+      padding: 0 $padding-xxxs;
+      border-radius: $radius-large;
+      background: $color-accent;
+      color: $color-bg-base;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .shopHeading {
+    padding-top: $padding-lg;
+
+    h1 {
+      margin: 0;
+      color: $color-text-primary;
+      font-family: $display-font-family;
+      font-size: $font-size-display-lg;
+      font-weight: 400;
+      line-height: $line-height-display;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+
+    .intro {
+      max-width: 60ch;
+      margin: $padding-sm 0 0;
+      color: $color-text-secondary;
+      font-size: $font-size-body-lg;
+      letter-spacing: $letter-spacing-nav;
+      line-height: $line-height-body;
+    }
+  }
+}
+
+@include maxScreen($breakpoint-md-3) {
+  .shopHeader {
+    padding-top: 110px;
+  }
+}

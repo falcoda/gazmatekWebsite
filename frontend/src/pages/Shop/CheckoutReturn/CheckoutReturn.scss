@@ -1,0 +1,23 @@
+.checkoutReturnPage {
+  .checkoutReturnContent {
+    @include linkPadding;
+    width: 100%;
+    max-width: $shop-content-width;
+    margin-inline: auto;
+    padding-top: $padding-lg;
+    padding-bottom: 96px;
+    color: $color-text-secondary;
+    font-size: $font-size-body-lg;
+    letter-spacing: $letter-spacing-nav;
+    line-height: $line-height-body;
+
+    p {
+      max-width: 60ch;
+    }
+  }
+
+  .primaryLink {
+    @include ctaButtonPrimary;
+    margin-top: $padding-md;
+  }
+}

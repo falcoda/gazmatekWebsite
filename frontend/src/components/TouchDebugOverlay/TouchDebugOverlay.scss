@@ -1,0 +1,86 @@
+.touchDebugOverlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 99998;
+  max-height: 42vh;
+  display: flex;
+  flex-direction: column;
+  // Must never intercept the taps it is here to observe.
+  pointer-events: none;
+  background: rgba($primary-color, 0.92);
+  border-top: 1px solid rgba($light-color, 0.2);
+  font-family: monospace;
+
+  .touchDebugHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    border-bottom: 1px solid rgba($light-color, 0.12);
+    color: $blue-color;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .touchDebugActions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .touchDebugBtn {
+    // Re-enabled: the buttons are the only things in here meant to be tapped.
+    pointer-events: auto;
+    background: transparent;
+    border: 1px solid rgba($light-color, 0.24);
+    border-radius: $radius-extra-small;
+    color: $light-color;
+    font-family: monospace;
+    font-size: 11px;
+    min-height: 32px;
+    padding: 2px 12px;
+  }
+
+  // Fallback when execCommand is refused: long-press to select and copy.
+  .touchDebugRaw {
+    pointer-events: auto;
+    width: 100%;
+    height: 54px;
+    flex-shrink: 0;
+    resize: none;
+    border: none;
+    border-top: 1px solid rgba($light-color, 0.12);
+    background: rgba($light-color, 0.04);
+    color: $gray-color;
+    font-family: monospace;
+    font-size: 10px;
+    padding: 4px 8px;
+  }
+
+  .touchDebugList {
+    list-style: none;
+    margin: 0;
+    padding: 4px 8px 8px;
+    overflow-y: auto;
+  }
+
+  .touchDebugItem {
+    color: $gray-color;
+    font-size: 10px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-all;
+
+    // click is the line that matters: bright, so a missing one is obvious.
+    &.click {
+      color: $light-color;
+      font-weight: 700;
+    }
+
+    &.focus {
+      color: $blue-color;
+    }
+  }
+}

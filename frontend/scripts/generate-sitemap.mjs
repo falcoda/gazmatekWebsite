@@ -31,13 +31,20 @@ const X_DEFAULT_LANGUAGE = "fr";
  * Dynamic routes (containing ":param") are excluded — their concrete URLs
  * come from the content files instead.
  */
+/** Private shop steps: never listed in the sitemap. */
+const NON_INDEXED_PREFIXES = ["/shop/cart", "/shop/checkout", "/shop/order"];
+
 function extractStaticPaths(pagesContent) {
   const paths = [];
   const pattern = /^\s*\w+:\s*"(\/[^"]*)"/gm;
   let match;
 
   while ((match = pattern.exec(pagesContent)) !== null) {
-    if (!match[1].includes(":")) {
+    const isPrivate = NON_INDEXED_PREFIXES.some((prefix) =>
+      match[1].startsWith(prefix),
+    );
+
+    if (!match[1].includes(":") && !isPrivate) {
       paths.push(match[1]);
     }
   }

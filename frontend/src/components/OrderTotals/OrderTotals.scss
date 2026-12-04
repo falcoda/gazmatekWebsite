@@ -1,0 +1,37 @@
+.orderTotals {
+  margin: 0;
+
+  div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $padding-md;
+    padding: $padding-xxxs 0;
+    color: $color-text-secondary;
+    font-size: $font-size-body-md;
+    letter-spacing: $letter-spacing-nav;
+  }
+
+  dt,
+  dd {
+    margin: 0;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .grandTotal {
+    margin-top: $padding-xs;
+    padding-top: $padding-sm;
+    border-top: 1px solid $color-border-subtle;
+    color: $color-text-primary;
+    font-size: $font-size-body-lg;
+    text-transform: uppercase;
+
+    dd {
+      font-size: 1.25rem;
+    }
+  }
+}
