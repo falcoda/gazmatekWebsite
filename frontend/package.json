@@ -7,13 +7,16 @@
   "author": "Dallenogare Corentin",
   "scripts": {
     "dev": "vite --host",
-    "build": "node scripts/generate-sitemap.mjs && tsc && vite build",
+    "build": "node scripts/generate-sitemap.mjs && tsc && vite build && node scripts/generate-og-data.mjs",
+    "generate-og": "node scripts/generate-og-data.mjs",
     "generate-sitemap": "node scripts/generate-sitemap.mjs",
     "preview": "vite preview",
     "test": "npx cypress run",
     "lint": "eslint --fix **/*.{ts,tsx}"
   },
   "dependencies": {
+    "@medusajs/js-sdk": "2.23.1",
+    "@medusajs/types": "2.23.1",
     "@types/node": "^25.2.0",
     "gsap": "^3.12.7",
     "i18next": "^25.0.0",
@@ -43,5 +46,9 @@
     "vite": "^7.3.1",
     "vite-plugin-node-polyfills": "^0.25.0",
     "vite-plugin-svgr": "^4.3.0"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "@parcel/watcher": true
   }
 }

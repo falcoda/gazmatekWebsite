@@ -8,6 +8,7 @@ import Footer from "@/components/Footer/Footer";
 import LanguageSwitcher from "@/components/LanguageSwitcher/LanguageSwitcher";
 import Navbar from "@/components/Navbar/Navbar";
 import SeoHead from "@/components/SeoHead/SeoHead";
+import TouchDebugOverlay from "@/components/TouchDebugOverlay/TouchDebugOverlay";
 import { SITE_NAME, SITE_URL } from "@/config/site";
 import { SOCIAL_LINKS } from "@/config/socials";
 import { DEFAULT_SEO } from "@/content/site";
@@ -34,6 +35,13 @@ const orgSchema = {
 };
 
 function AppShell({ children, language }: AppShellProps) {
+  // Opt-in touch log for on-device debugging (see TouchDebugOverlay), never
+  // shipped to visitors: development builds only.
+  const showTouchDebug =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("debug") === "touch";
+
   return (
     <div className="App">
       <Helmet>
@@ -55,6 +63,7 @@ function AppShell({ children, language }: AppShellProps) {
       <Footer />
       <Toaster position="bottom-right" reverseOrder={false} />
       <CookieBanner />
+      {showTouchDebug && <TouchDebugOverlay />}
     </div>
   );
 }

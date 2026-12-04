@@ -1,0 +1,117 @@
+// Grid of product cards, shared by the shop index and the recommendations.
+.productGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: $padding-lg;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.productCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: $radius-large;
+  color: $color-text-primary;
+  text-decoration: none;
+  @include focusRing;
+
+  @include hover {
+    .productImage {
+      border-color: rgba($color-accent, 0.5);
+    }
+
+    .productImage img {
+      transform: scale(1.04);
+    }
+
+    h2,
+    h3 {
+      color: $color-accent;
+    }
+  }
+
+  .productImage {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border: 1px solid $color-border-subtle;
+    border-radius: $radius-large;
+    background: $color-card-surface;
+    transition: border-color $medium-animation;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform $medium-animation;
+    }
+
+    .productPlaceholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: $color-border-subtle;
+      font-size: $font-size-display-lg;
+    }
+
+    .productBadge {
+      position: absolute;
+      top: $padding-sm;
+      left: $padding-sm;
+      padding: $padding-xxxs $padding-xs;
+      border-radius: $radius-small;
+      background: $color-danger;
+      color: $color-text-primary;
+      font-size: $font-size-body-sm;
+      letter-spacing: $letter-spacing-eyebrow;
+      text-transform: uppercase;
+
+      &.low {
+        background: $color-warning;
+        color: $color-bg-base;
+      }
+    }
+  }
+
+  .productInfo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $padding-sm;
+    padding-top: $padding-sm;
+
+    h2,
+    h3 {
+      margin: 0;
+      font-size: $font-size-body-lg;
+      font-weight: 400;
+      letter-spacing: $letter-spacing-nav;
+      line-height: $line-height-label;
+      text-transform: uppercase;
+      transition: color $medium-animation;
+    }
+
+    .productPrice {
+      flex-shrink: 0;
+      margin: 0;
+      color: $color-text-secondary;
+      font-size: $font-size-body-md;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+@include maxScreen($breakpoint-sm) {
+  .productGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $padding-md $padding-sm;
+  }
+
+  .productCard .productInfo {
+    flex-direction: column;
+    gap: $padding-xxxs;
+  }
+}

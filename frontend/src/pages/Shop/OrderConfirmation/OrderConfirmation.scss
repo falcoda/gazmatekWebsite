@@ -1,0 +1,79 @@
+.orderConfirmationPage {
+  .orderConfirmationContent {
+    @include linkPadding;
+    width: 100%;
+    max-width: $shop-content-width;
+    margin-inline: auto;
+
+    > * {
+      max-width: 760px;
+    }
+    padding-top: $padding-lg;
+    padding-bottom: 96px;
+  }
+
+  h2 {
+    margin: $padding-xl 0 $padding-md;
+    color: $color-text-primary;
+    font-size: $font-size-body-lg;
+    font-weight: 400;
+    letter-spacing: $letter-spacing-eyebrow;
+    text-transform: uppercase;
+  }
+
+  .downloads {
+    padding: $padding-md;
+    border: 1px solid rgba($color-accent, 0.45);
+    border-radius: $radius-large;
+    background: rgba($color-accent, 0.06);
+
+    h2 {
+      margin-top: 0;
+    }
+
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: $padding-sm;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $padding-md;
+      color: $color-text-primary;
+      font-size: $font-size-body-lg;
+      letter-spacing: $letter-spacing-nav;
+    }
+
+    .downloadLink {
+      @include ctaButtonPrimary;
+      flex-shrink: 0;
+      padding: 8px 14px;
+
+      &.disabled {
+        border-color: $color-card-surface;
+        background: $color-card-surface;
+        color: $color-text-secondary;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .hint {
+    margin: $padding-md 0 0;
+    color: $color-text-secondary;
+    font-size: $font-size-body-md;
+    letter-spacing: $letter-spacing-nav;
+    line-height: $line-height-body;
+  }
+
+  .backLink {
+    @include ctaButton;
+    margin-top: $padding-xl;
+  }
+}

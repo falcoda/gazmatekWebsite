@@ -1,0 +1,34 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "buildPath": "comp",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "shop/src/lib/emails.ts"
+        ],
+        "createdAt": "2026-12-04T12:39:28.369Z",
+        "reason": "agent: HTML transactional email, email clients only render web-safe system fonts"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "files": [
+          "shop/src/api/downloads/[token]/route.ts"
+        ],
+        "createdAt": "2026-12-04T12:39:28.839Z",
+        "reason": "agent: standalone server error page for expired download links, no site fonts loaded there"
+      }
+    ]
+  }
+}

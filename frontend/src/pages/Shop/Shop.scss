@@ -1,0 +1,25 @@
+.shopPage {
+  .shopContent {
+    @include linkPadding;
+    width: 100%;
+    max-width: $shop-content-width;
+    margin-inline: auto;
+    padding-top: $padding-xl;
+    padding-bottom: 96px;
+  }
+
+  .shopMessage {
+    color: $color-text-secondary;
+    font-size: $font-size-body-lg;
+    line-height: $line-height-body;
+  }
+}
+
+@include maxScreen($breakpoint-sm) {
+  .shopPage {
+    .shopContent {
+      padding-top: $padding-lg;
+      padding-bottom: 64px;
+    }
+  }
+}

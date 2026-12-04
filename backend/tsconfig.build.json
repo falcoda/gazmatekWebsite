@@ -1,0 +1,11 @@
+// Build config (`npm run build`, the Docker image): compiles the application
+// only, src/ → dist/. Type checking of tests and scripts uses tsconfig.json.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": ["./src/**/*.ts"]
+}

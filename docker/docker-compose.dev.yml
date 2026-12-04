@@ -1,0 +1,59 @@
+# Dev-only overrides (this file must never be layered in production, see
+# COMPOSE_FILE in docker/.env.example):
+# - port publishing, bound to 127.0.0.1 so the ports are reachable from the host
+#   only, never exposed on the machine's external interfaces;
+# - the backend and shop images are built from the working tree
+#   (`docker compose build website shop`, tagged `${APP_NAME}-backend:local` and
+#   `${APP_NAME}-shop:local`) instead of by the deploy;
+# - the frontend build and the logs come from the repository layout instead of
+#   the deploy layout ($HOME/PROD-<repo>/{build,logs});
+# - Mailpit catches every email the shop sends (UI on http://localhost:8025).
+services:
+  website:
+    build:
+      context: ../backend
+    ports:
+      - '127.0.0.1:${PORT:-4001}:${PORT:-4001}'
+    volumes:
+      - ../frontend/build:/app/build:ro
+      - ../backend/logs:/app/logs
+  migrate:
+    build:
+      context: ../backend
+    volumes:
+      - ../backend/logs:/app/logs
+  shop:
+    build:
+      context: ../shop
+      args:
+        MEDUSA_BACKEND_URL: ${SHOP_PUBLIC_URL:-http://localhost:9000}
+    ports:
+      - '127.0.0.1:${SHOP_PORT:-9000}:9000'
+    depends_on:
+      mailpit:
+        condition: service_started
+  shop-worker:
+    depends_on:
+      mailpit:
+        condition: service_started
+  db:
+    ports:
+      - '127.0.0.1:${DATABASE_PORT:-5432}:5432'
+  redis:
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+  minio:
+    ports:
+      - '127.0.0.1:${MINIO_API_PORT:-9010}:9000'
+      - '127.0.0.1:${MINIO_CONSOLE_PORT:-9011}:9001'
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: ${ENVIRONMENT:?ENVIRONMENT is required in .env}-${APP_NAME:?APP_NAME is required in .env}-mailpit
+    restart: unless-stopped
+    networks:
+      internal:
+        aliases:
+          - ${APP_NAME:?APP_NAME is required in .env}-mailpit
+    ports:
+      - '127.0.0.1:${MAILPIT_UI_PORT:-8025}:8025'
+      - '127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025'

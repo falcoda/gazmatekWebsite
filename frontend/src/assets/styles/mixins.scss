@@ -1,4 +1,5 @@
 @use "variables" as *;
+@use "typography" as *;
 @use "sass:math";
 @use "sass:meta";
 
@@ -93,7 +94,13 @@
 }
 
 @mixin linkVerticaMargin {
-  @include smoothValue("margin-top", 30px, 45px, $breakpoint-sm, $breakpoint-lg);
+  @include smoothValue(
+    "margin-top",
+    30px,
+    45px,
+    $breakpoint-sm,
+    $breakpoint-lg
+  );
   @include smoothValue(
     "margin-bottom",
     30px,
@@ -104,7 +111,13 @@
 }
 
 @mixin linkVerticaPadding {
-  @include smoothValue("padding-top", 30px, 45px, $breakpoint-sm, $breakpoint-lg);
+  @include smoothValue(
+    "padding-top",
+    30px,
+    45px,
+    $breakpoint-sm,
+    $breakpoint-lg
+  );
   @include smoothValue(
     "padding-bottom",
     30px,
@@ -122,4 +135,72 @@
     $breakpoint-sm,
     $breakpoint-lg
   );
+}
+
+/// Keyboard focus ring, shown only for keyboard navigation.
+@mixin focusRing {
+  &:focus-visible {
+    outline: 2px solid $color-accent;
+    outline-offset: 2px;
+  }
+}
+
+/// Outlined call to action, same shape as the event cards' buttons.
+@mixin ctaButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $padding-xs;
+  padding: 12px 22px;
+  border: 1px solid rgba($color-accent, 0.45);
+  border-radius: $radius-medium;
+  background: none;
+  color: $color-accent;
+  font-family: $display-font-family;
+  // The button token shrinks to ~8px on phones: keep a readable floor.
+  font-size: max(0.75rem, #{$font-size-button});
+  font-weight: 700;
+  letter-spacing: $letter-spacing-nav;
+  line-height: $line-height-label;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background $medium-animation,
+    color $medium-animation,
+    border-color $medium-animation;
+  @include focusRing;
+
+  @include hover {
+    border-color: $color-accent;
+    background: rgba($color-accent, 0.12);
+    color: $color-text-primary;
+  }
+
+  &:disabled {
+    border-color: $color-border-subtle;
+    background: none;
+    color: $color-text-secondary;
+    cursor: not-allowed;
+  }
+}
+
+/// Filled call to action: the one primary action of a screen.
+@mixin ctaButtonPrimary {
+  @include ctaButton;
+  border-color: $color-accent;
+  background: $color-accent;
+  color: $color-bg-base;
+
+  @include hover {
+    border-color: $color-text-primary;
+    background: $color-text-primary;
+    color: $color-bg-base;
+  }
+
+  &:disabled {
+    border-color: $color-card-surface;
+    background: $color-card-surface;
+    color: $color-text-secondary;
+  }
 }

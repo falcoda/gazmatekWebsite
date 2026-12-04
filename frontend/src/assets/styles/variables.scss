@@ -6,8 +6,7 @@ $display-font-family: "Anton", "Impact", "Arial Narrow Bold", sans-serif;
 // Raw display font — Bang4YaBuck. Latin basic only (no accents, no digits).
 // Use ONLY for hardcoded text that is guaranteed accent-free in both FR and EN.
 $raw-display-font-family:
-  "GazmatekRawDisplay", "DAMAGEPLAN", "Impact", "Arial Narrow Bold",
-  sans-serif;
+  "GazmatekRawDisplay", "DAMAGEPLAN", "Impact", "Arial Narrow Bold", sans-serif;
 
 // COLORS
 $color-bg-base: #0b0b0d;
@@ -19,6 +18,8 @@ $color-border-subtle: rgba(247, 247, 247, 0.12);
 $color-accent: #169bff;
 $color-accent-hover: #4ab4ff;
 $color-danger: #d11b1b;
+// Attention without alarm: low stock, things running out.
+$color-warning: #ff9f2e;
 $color-transparent: transparent;
 $color-card-surface: #232426;
 $color-social-soundcloud: #ff5500;
@@ -64,6 +65,8 @@ $radius-extra-large: 24px;
 $medium-animation: 0.3s ease;
 
 $link-padding: 69px;
+// Shop pages: one centred column shared by the header and the content.
+$shop-content-width: 1240px;
 $link-padding-mobile: $padding-sm;
 
 // OTHER

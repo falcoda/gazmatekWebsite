@@ -10,9 +10,17 @@ interface SeoHeadProps {
   description: string;
   language: AppLanguage;
   image?: string;
+  /** Private pages (cart, checkout, order): kept out of search engines. */
+  noindex?: boolean;
 }
 
-const SeoHead = ({ title, description, language, image }: SeoHeadProps) => {
+const SeoHead = ({
+  title,
+  description,
+  language,
+  image,
+  noindex = false,
+}: SeoHeadProps) => {
   const location = useLocation();
   const rawPagePath = stripLanguagePrefix(location.pathname);
   // Strip trailing slashes so URL variants declare the same canonical
@@ -45,6 +53,7 @@ const SeoHead = ({ title, description, language, image }: SeoHeadProps) => {
       <html lang={language} />
       <title>{title}</title>
       <meta name="description" content={description} />
+      {noindex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={canonicalUrl} />
       <link rel="alternate" hrefLang="fr" href={frUrl} />
       <link rel="alternate" hrefLang="en" href={enUrl} />

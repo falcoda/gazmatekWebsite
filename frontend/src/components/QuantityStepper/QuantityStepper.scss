@@ -1,0 +1,50 @@
+.quantityStepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid $color-border-subtle;
+  border-radius: $radius-medium;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: $radius-medium;
+    background: none;
+    color: $color-text-primary;
+    cursor: pointer;
+    transition:
+      color $medium-animation,
+      background $medium-animation;
+    @include focusRing;
+
+    @include hover {
+      background: rgba($color-accent, 0.12);
+      color: $color-accent;
+    }
+
+    &:disabled {
+      background: none;
+      color: $color-border-subtle;
+      cursor: not-allowed;
+    }
+  }
+
+  output {
+    min-width: 2ch;
+    color: $color-text-primary;
+    font-size: $font-size-body-lg;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+}
+
+@include maxScreen($breakpoint-md-3) {
+  .quantityStepper button {
+    width: 44px;
+    height: 44px;
+  }
+}

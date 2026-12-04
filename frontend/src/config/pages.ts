@@ -10,6 +10,12 @@ export const PAGES = {
   services: "/services",
   contact: "/contact",
   termsOfUses: "/termes-dutilisation",
+  shop: "/shop",
+  shopCart: "/shop/cart",
+  shopCheckout: "/shop/checkout",
+  shopCheckoutReturn: "/shop/checkout/return",
+  shopOrder: "/shop/order/:id",
+  shopProduct: "/shop/:handle",
 } as const;
 
 export type PageKey = keyof typeof PAGES;

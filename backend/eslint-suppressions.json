@@ -1,0 +1,12 @@
+{
+  "src/helpers/html.ts": {
+    "sonarjs/regex-complexity": {
+      "count": 2
+    }
+  },
+  "src/services/auth/authService.ts": {
+    "sonarjs/no-hardcoded-passwords": {
+      "count": 1
+    }
+  }
+}

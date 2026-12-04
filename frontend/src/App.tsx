@@ -34,6 +34,12 @@ import EventsHub from "@/pages/Events/EventsHub/EventsHub";
 import NextEvents from "@/pages/Events/NextEvents/NextEvents";
 import Home from "@/pages/Home/Home";
 import Services from "@/pages/Services/Services";
+import Cart from "@/pages/Shop/Cart/Cart";
+import Checkout from "@/pages/Shop/Checkout/Checkout";
+import CheckoutReturn from "@/pages/Shop/CheckoutReturn/CheckoutReturn";
+import OrderConfirmation from "@/pages/Shop/OrderConfirmation/OrderConfirmation";
+import ProductDetail from "@/pages/Shop/ProductDetail/ProductDetail";
+import Shop from "@/pages/Shop/Shop";
 import TermsOfUses from "@/pages/TermsOfUses/TermsOfUses";
 
 function LangRedirect() {
@@ -106,6 +112,18 @@ function LocalizedApp() {
         <Route path={PAGES.services.slice(1)} element={<Services />} />
         <Route path={PAGES.contact.slice(1)} element={<Contact />} />
         <Route path={PAGES.termsOfUses.slice(1)} element={<TermsOfUses />} />
+        <Route path={PAGES.shop.slice(1)} element={<Shop />} />
+        <Route path={PAGES.shopCart.slice(1)} element={<Cart />} />
+        <Route path={PAGES.shopCheckout.slice(1)} element={<Checkout />} />
+        <Route
+          path={PAGES.shopCheckoutReturn.slice(1)}
+          element={<CheckoutReturn />}
+        />
+        <Route
+          path={PAGES.shopOrder.slice(1)}
+          element={<OrderConfirmation />}
+        />
+        <Route path={PAGES.shopProduct.slice(1)} element={<ProductDetail />} />
 
         <Route
           path={LEGACY_ROUTE_ALIASES.about}

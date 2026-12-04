@@ -1,0 +1,113 @@
+.cartPage {
+  .cartContent {
+    @include linkPadding;
+    width: 100%;
+    max-width: $shop-content-width;
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+    gap: $padding-xl;
+    align-items: start;
+    padding-top: $padding-lg;
+    padding-bottom: 96px;
+  }
+
+  .cartEmpty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: $padding-md;
+    color: $color-text-secondary;
+    font-size: $font-size-body-lg;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .lineActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $padding-sm;
+    margin-top: $padding-xs;
+  }
+
+  .removeButton {
+    display: inline-flex;
+    align-items: center;
+    gap: $padding-xxxs;
+    min-height: 36px;
+    padding: 0 $padding-xxs;
+    border: none;
+    border-radius: $radius-small;
+    background: none;
+    color: $color-text-secondary;
+    font-family: $display-font-family;
+    font-size: $font-size-body-md;
+    letter-spacing: $letter-spacing-nav;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color $medium-animation;
+    @include focusRing;
+
+    @include hover {
+      color: $color-text-primary;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  .cartAside {
+    position: sticky;
+    top: 140px;
+    display: flex;
+    flex-direction: column;
+    gap: $padding-md;
+    padding: $padding-md;
+    border: 1px solid $color-border-subtle;
+    border-radius: $radius-large;
+    background: $color-bg-surface;
+  }
+
+  .primaryCta {
+    @include ctaButtonPrimary;
+  }
+
+  .textLink {
+    align-self: center;
+    color: $color-text-secondary;
+    font-size: $font-size-body-md;
+    letter-spacing: $letter-spacing-nav;
+    text-transform: uppercase;
+    text-underline-offset: 3px;
+    transition: color $medium-animation;
+    @include focusRing;
+
+    @include hover {
+      color: $color-text-primary;
+    }
+  }
+}
+
+@include maxScreen($breakpoint-md-2) {
+  .cartPage .cartContent {
+    grid-template-columns: 1fr;
+    gap: $padding-lg;
+    padding-top: $padding-lg;
+    padding-bottom: 64px;
+
+    .cartAside {
+      position: static;
+    }
+
+    .removeButton {
+      min-height: 44px;
+      font-size: $font-size-body-lg;
+    }
+  }
+}

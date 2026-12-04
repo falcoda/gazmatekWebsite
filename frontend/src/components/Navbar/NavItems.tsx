@@ -33,6 +33,11 @@ const navItems: NavItem[] = [
     labelKey: "nav.services",
   },
   {
+    id: "shop",
+    page: "shop",
+    labelKey: "nav.shop",
+  },
+  {
     id: "contact",
     page: "contact",
     labelKey: "nav.contact",

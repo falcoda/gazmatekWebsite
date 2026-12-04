@@ -1,220 +1,792 @@
 name: PROD CI
+
+env:
+  NODE_OPTIONS: --max-old-space-size=6096
+  # Read through the environment, never interpolated into a script (`${{ }}`
+  # inside `run:` is a template-injection vector, see zizmor).
+  REPO_NAME: ${{ github.event.repository.name }}
+
+# Least-privilege default GITHUB_TOKEN. Submodule checkout uses the separate
+# GH_TOKEN secret; the default token only needs read access to the repo.
+permissions:
+  contents: read
+
 on:
   push:
     branches:
       - main
-  # Manual run: rebuilds and redeploys everything, regardless of what changed.
   workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: Force all deploy jobs
+        type: boolean
+        default: false
 
+# One deploy at a time, never cancelled midway: the rollback trusts the release
+# files on the host to name what is actually running. A queued run superseded
+# by a newer push is dropped, which is safe because change detection compares
+# against the deployed commit, not the previous push.
+concurrency:
+  group: deploy-${{ github.repository }}
+  cancel-in-progress: false
+
+# The full gate (e2e, contract drift, npm audit, gitleaks, workflow audit) runs
+# on every PR in ci.yml, on GitHub-hosted runners. This workflow re-runs the
+# code checks (lint, tests, build) on the free self-hosted runner before
+# building the release, so a direct push to main cannot ship a red build, while
+# a hotfix is never blocked by an advisory or a flaky e2e (ADR 0004). Protect
+# `main` (PR + required CI checks) so every change goes through ci.yml first.
+#
+# Production code only ever comes from `main`: a manual run on another branch
+# stops here (every other job needs this one). The build and deploy jobs run in
+# the `production` environment: restrict its deployment branches to `main` and
+# keep GH_TOKEN as an environment secret (README > CI/CD).
 jobs:
   check-changes:
+    if: github.ref == 'refs/heads/main'
     runs-on: [self-hosted, gazmatek]
+    timeout-minutes: 5
     outputs:
       backend-changed: ${{ steps.detect-backend.outputs.changed }}
       frontend-changed: ${{ steps.detect-frontend.outputs.changed }}
       docker-changed: ${{ steps.detect-docker.outputs.changed }}
-      og-changed: ${{ steps.detect-og.outputs.changed }}
+      shop-changed: ${{ steps.detect-shop.outputs.changed }}
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          # Full history: the diff base can be several commits back when a
-          # push carries more than one commit.
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Resolve diff base
-        id: diff-base
+      # The commits running in production, recorded by the deploy jobs below:
+      # docker/.release names the backend image (tagged with its commit), and
+      # .frontend-release the commit of the served build.
+      - name: Read the deployed releases
+        id: deployed
         run: |
-          # A push can contain several commits, so the deploy has to look at
-          # the whole pushed range. Diffing HEAD~1 only sees the last commit:
-          # a frontend commit followed by a backend-only commit reported the
-          # frontend as unchanged and skipped its deploy entirely, leaving the
-          # pushed frontend changes off production.
-          #
-          # "all" means "build everything" — used for manual runs, the first
-          # commit of a branch, and any case where the base is unavailable
-          # (force-push, deleted history) so we redeploy rather than skip.
-          before="${{ github.event.before }}"
-          if [ "${{ github.event_name }}" != "push" ]; then
-            echo "base=all" >> $GITHUB_OUTPUT
-          elif [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
-            echo "base=all" >> $GITHUB_OUTPUT
-          elif ! git cat-file -e "$before^{commit}" 2>/dev/null; then
-            echo "base=all" >> $GITHUB_OUTPUT
-          else
-            echo "base=$before" >> $GITHUB_OUTPUT
+          REPO_PATH="$HOME/PROD-$REPO_NAME"
+          # Anything but a full commit SHA is ignored (treated as "unknown",
+          # i.e. deploy), so a damaged file can never inject a step output.
+          as_sha() { printf '%s' "$1" | grep -Ex '[0-9a-f]{40}' || true; }
+          BACKEND_SHA=""
+          SHOP_SHA=""
+          if [ -f "$REPO_PATH/docker/.release" ]; then
+            BACKEND_IMAGE="$(sed -n 's/^BACKEND_IMAGE=//p' "$REPO_PATH/docker/.release" | head -n 1)"
+            BACKEND_SHA="$(as_sha "${BACKEND_IMAGE##*:}")"
+            SHOP_IMAGE="$(sed -n 's/^SHOP_IMAGE=//p' "$REPO_PATH/docker/.release" | head -n 1)"
+            SHOP_SHA="$(as_sha "${SHOP_IMAGE##*:}")"
           fi
-
-      - name: Show changed files
-        run: |
-          if [ "${{ steps.diff-base.outputs.base }}" = "all" ]; then
-            echo "Building everything (no usable diff base)."
-          else
-            git diff --name-only ${{ steps.diff-base.outputs.base }} ${{ github.sha }}
+          FRONTEND_SHA=""
+          if [ -f "$REPO_PATH/.frontend-release" ]; then
+            FRONTEND_SHA="$(as_sha "$(sed -n 's/^FRONTEND_SHA=//p' "$REPO_PATH/.frontend-release" | head -n 1)")"
           fi
+          echo "Deployed: backend=${BACKEND_SHA:-none} shop=${SHOP_SHA:-none} frontend=${FRONTEND_SHA:-none}"
+          {
+            echo "backend=$BACKEND_SHA"
+            echo "shop=$SHOP_SHA"
+            echo "frontend=$FRONTEND_SHA"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Detect backend changes
         id: detect-backend
-        run: |
-          if [ "${{ steps.diff-base.outputs.base }}" = "all" ]; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          elif git diff --name-only ${{ steps.diff-base.outputs.base }} ${{ github.sha }} | grep '^backend/'; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          else
-            echo "changed=false" >> $GITHUB_OUTPUT
-          fi
+        uses: ./.github/actions/detect-changes
+        with:
+          path_prefix: backend/
+          deployed_sha: ${{ steps.deployed.outputs.backend }}
+          force_deploy: ${{ github.event_name == 'workflow_dispatch' && inputs.force_deploy || 'false' }}
 
+      # .nvmrc picks the Node version the frontend is built with.
       - name: Detect frontend changes
         id: detect-frontend
-        run: |
-          if [ "${{ steps.diff-base.outputs.base }}" = "all" ]; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          elif git diff --name-only ${{ steps.diff-base.outputs.base }} ${{ github.sha }} | grep '^frontend/'; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          else
-            echo "changed=false" >> $GITHUB_OUTPUT
-          fi
+        uses: ./.github/actions/detect-changes
+        with:
+          path_prefix: frontend/ .nvmrc
+          deployed_sha: ${{ steps.deployed.outputs.frontend }}
+          force_deploy: ${{ github.event_name == 'workflow_dispatch' && inputs.force_deploy || 'false' }}
 
+      # docker/ ships with the backend release, so it shares its deployed commit.
       - name: Detect docker changes
         id: detect-docker
-        run: |
-          if [ "${{ steps.diff-base.outputs.base }}" = "all" ]; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          elif git diff --name-only ${{ steps.diff-base.outputs.base }} ${{ github.sha }} | grep '^docker/'; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          else
-            echo "changed=false" >> $GITHUB_OUTPUT
-          fi
+        uses: ./.github/actions/detect-changes
+        with:
+          path_prefix: docker/
+          deployed_sha: ${{ steps.deployed.outputs.backend }}
+          force_deploy: ${{ github.event_name == 'workflow_dispatch' && inputs.force_deploy || 'false' }}
 
-      - name: Detect OG content changes
-        id: detect-og
-        run: |
-          if [ "${{ steps.diff-base.outputs.base }}" = "all" ]; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          elif git diff --name-only ${{ steps.diff-base.outputs.base }} ${{ github.sha }} | grep -E '^frontend/src/content/(artists|events)\.ts$'; then
-            echo "changed=true" >> $GITHUB_OUTPUT
-          else
-            echo "changed=false" >> $GITHUB_OUTPUT
-          fi
+      # The webshop (Medusa) image. docker/ is watched too: the shop services
+      # are defined in the shared compose file.
+      - name: Detect shop changes
+        id: detect-shop
+        uses: ./.github/actions/detect-changes
+        with:
+          path_prefix: shop/ docker/ .nvmrc
+          deployed_sha: ${{ steps.deployed.outputs.shop }}
+          force_deploy: ${{ github.event_name == 'workflow_dispatch' && inputs.force_deploy || 'false' }}
 
   build-backend:
     runs-on: [self-hosted, gazmatek]
+    environment: production
+    timeout-minutes: 30
     needs: check-changes
-    if: |
-      needs.check-changes.outputs.backend-changed == 'true' ||
-      needs.check-changes.outputs.docker-changed == 'true' ||
-      needs.check-changes.outputs.og-changed == 'true'
+    if: needs.check-changes.outputs.backend-changed == 'true' || needs.check-changes.outputs.docker-changed == 'true'
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Setup Node 20.x
-        uses: actions/setup-node@v3
+      - name: Checkout repository and submodules
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          node-version: 20.x
+          submodules: recursive
+          token: ${{ secrets.GH_TOKEN }}
+          persist-credentials: false
+
+      - name: Setup Node 22.x
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
 
       - name: Install backend dependencies
         working-directory: backend
-        run: npm i
+        run: npm ci
 
-      - name: Build backend
+      # Same code checks as ci.yml, on the free self-hosted runner.
+      - name: Lint backend
         working-directory: backend
-        run: CI= npm run build
+        run: npm run lint
 
-      - name: Copy Docker to Backend
-        run: cp -R docker backend/dist
+      - name: Test backend
+        working-directory: backend
+        run: npm run test:coverage
 
-      - name: Move Node modules to backend dist
+      # The immutable backend image (backend/Dockerfile: npm ci, build, prune,
+      # non-root runtime) is built on the deploy host itself, which IS this
+      # runner: nothing is pushed to a registry and compose never pulls it
+      # (pull_policy: never). Tagged with the commit SHA, so every release stays
+      # addressable for a rollback. The label scopes the dangling-image prune.
+      - name: Build the backend image
         run: |
-          mv backend/node_modules backend/dist/node_modules
-
-      - name: Move backend build to shared directory
-        run: |
-          mkdir -p /tmp/shared/PROD/${{ github.event.repository.name }}/backend-build
-          cp -R backend/dist/* /tmp/shared/PROD/${{ github.event.repository.name }}/backend-build
+          IMAGE_REPO="$(printf '%s' "$REPO_NAME" | tr '[:upper:]' '[:lower:]')-backend"
+          docker build \
+            --file backend/Dockerfile \
+            --tag "$IMAGE_REPO:$GITHUB_SHA" \
+            --label "com.covaltech.backend-image=$IMAGE_REPO" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            backend
 
   build-frontend:
     runs-on: [self-hosted, gazmatek]
+    environment: production
+    timeout-minutes: 30
     needs: check-changes
-    if: |
-      needs.check-changes.outputs.frontend-changed == 'true' ||
-      needs.check-changes.outputs.docker-changed == 'true'
+    if: needs.check-changes.outputs.frontend-changed == 'true'
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Setup Node 20.x
-        uses: actions/setup-node@v3
+      - name: Checkout repository and submodules
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          node-version: 20.x
+          submodules: recursive
+          token: ${{ secrets.GH_TOKEN }}
+          persist-credentials: false
+
+      - name: Setup Node 22.x
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
 
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm install
+        # Strict peer resolution (no legacy-peer-deps shim). The Linux rolldown
+        # binding is force-pinned via optionalDependencies in package.json, so
+        # `npm ci` installs the native bundler binary on the runner.
+        run: npm ci
 
+      # The shop settings are public (they end up in the JS bundle): GitHub
+      # environment *variables* of `production`, not secrets.
       - name: Build frontend
         working-directory: frontend
-        run: CI= npm run build
+        env:
+          VITE_MEDUSA_BACKEND_URL: ${{ vars.SHOP_PUBLIC_URL }}
+          VITE_MEDUSA_PUBLISHABLE_KEY: ${{ vars.SHOP_PUBLISHABLE_KEY }}
+        run: npm run build
 
-      - name: Move frontend build to shared directory
+      # Staged under the runner user's home (not a world-writable /tmp), fresh
+      # each time, so deploy-frontend publishes exactly this build.
+      - name: Stage the frontend build
         run: |
-          mkdir -p /tmp/shared/PROD/${{ github.event.repository.name }}/frontend-build
-          # "dir/." and not "dir/*": the glob skips dotfiles, which silently
-          # dropped build/.vite/manifest.json. botMiddleware needs that manifest
-          # to resolve artist/event images to their hashed filenames, so without
-          # it every social share fell back to the generic thumbnail.
-          cp -R frontend/build/. /tmp/shared/PROD/${{ github.event.repository.name }}/frontend-build
+          STAGING="$HOME/PROD-$REPO_NAME.staging/frontend-build"
+          rm -rf "$STAGING"
+          mkdir -p "$STAGING"
+          cp -R frontend/build/. "$STAGING"/
 
+  # Host layout: $HOME/PROD-<repo>/docker (compose file, .env, data/ and
+  # .release), build/ (the frontend, deploy-frontend) and logs/. The backend
+  # code lives only in its image; docker/.release names the image currently
+  # running (BACKEND_IMAGE=<repo>-backend:<sha>), i.e. the rollback target.
   deploy-backend:
     runs-on: [self-hosted, gazmatek]
+    environment: production
+    timeout-minutes: 20
     needs: build-backend
     if: needs.build-backend.result == 'success'
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
 
-      - name: Create directory for downloaded artifact
-        run: mkdir -p backend-build
-
-      - name: Copy backend build from shared directory
+      - name: Prepare the release
+        id: release
         run: |
-          REPO_PATH="$HOME/PROD-${{ github.event.repository.name }}"
-          mkdir -p "$REPO_PATH"
-          cp -R /tmp/shared/PROD/${{ github.event.repository.name }}/backend-build/* "$REPO_PATH"
+          REPO_PATH="$HOME/PROD-$REPO_NAME"
+          DOCKER_DIR="$REPO_PATH/docker"
+          IMAGE_REPO="$(printf '%s' "$REPO_NAME" | tr '[:upper:]' '[:lower:]')-backend"
 
-      - name: Restart Docker containers
+          # The prod secrets live in docker/.env on the host (gitignored), never
+          # in the image, and impossible to auto-generate. Without it the next
+          # `docker compose` step fails with a cryptic interpolation error, so
+          # stop here with an actionable message on the very first deploy.
+          if [ ! -f "$DOCKER_DIR/.env" ]; then
+            echo "::error::Missing $DOCKER_DIR/.env. Place your production secrets there once (copy docker/.env.example, then apply its PRODUCTION CHECKLIST) before deploying. It is intentionally not shipped by CI."
+            exit 1
+          fi
+
+          # docker/.env.example is a development file: copied as-is it would
+          # override the image's NODE_ENV=production (auth cookies without
+          # Secure) and keep known dev credentials. Refuse those values before
+          # anything changes on the host. Last assignment wins, like compose,
+          # and an inline ` # comment` is not part of the value.
+          env_value() {
+            sed -n "s/^[[:space:]]*$1=//p" "$DOCKER_DIR/.env" | tail -n 1 \
+              | tr -d '\r' \
+              | sed -e 's/[[:space:]]#.*$//' -e 's/[[:space:]]*$//' \
+                -e 's/^["'\'']//' -e 's/["'\'']$//'
+          }
+          ENV_PROBLEMS=""
+          [ "$(env_value NODE_ENV)" = production ] \
+            || ENV_PROBLEMS="$ENV_PROBLEMS NODE_ENV must be 'production';"
+          [ -z "$(env_value COMPOSE_FILE)" ] \
+            || ENV_PROBLEMS="$ENV_PROBLEMS COMPOSE_FILE must be unset (it layers docker-compose.dev.yml);"
+          [ "$(env_value COOKIE_SECURE)" != false ] \
+            || ENV_PROBLEMS="$ENV_PROBLEMS COOKIE_SECURE must not be 'false';"
+          [ "$(env_value DATABASE_PASSWORD)" != postgres ] \
+            || ENV_PROBLEMS="$ENV_PROBLEMS DATABASE_PASSWORD is the development default;"
+          [ "$(env_value MINIO_ROOT_PASSWORD)" != change-me-local-dev-only ] \
+            || ENV_PROBLEMS="$ENV_PROBLEMS MINIO_ROOT_PASSWORD is the development placeholder;"
+          case "$(env_value SHOP_JWT_SECRET)$(env_value SHOP_COOKIE_SECRET)" in
+            *local-dev*) ENV_PROBLEMS="$ENV_PROBLEMS SHOP_JWT_SECRET / SHOP_COOKIE_SECRET are the development placeholders;" ;;
+          esac
+          [ "$(env_value MOLLIE_API_KEY)" != test_replace_me ] \
+            || ENV_PROBLEMS="$ENV_PROBLEMS MOLLIE_API_KEY is the placeholder;"
+          if [ -n "$ENV_PROBLEMS" ]; then
+            echo "::error::$DOCKER_DIR/.env is not a production configuration:$ENV_PROBLEMS see the PRODUCTION CHECKLIST in docker/.env.example."
+            exit 1
+          fi
+
+          # Bind-mount sources must exist before compose starts, or Docker
+          # creates them owned by root and deploy-frontend can no longer write.
+          mkdir -p "$REPO_PATH/build" "$REPO_PATH/logs"
+
+          # The running release is the rollback target, together with the
+          # compose file it was started with.
+          PREVIOUS_IMAGE=""
+          if [ -f "$DOCKER_DIR/.release" ]; then
+            PREVIOUS_IMAGE="$(sed -n 's/^BACKEND_IMAGE=//p' "$DOCKER_DIR/.release")"
+          fi
+          if [ -n "$PREVIOUS_IMAGE" ] \
+            && [ -f "$DOCKER_DIR/docker-compose.yml" ] \
+            && docker image inspect "$PREVIOUS_IMAGE" > /dev/null 2>&1; then
+            cp "$DOCKER_DIR/docker-compose.yml" "$DOCKER_DIR/docker-compose.previous.yml"
+          else
+            echo "No previous image release on this host: a failed deploy cannot be rolled back automatically."
+            PREVIOUS_IMAGE=""
+          fi
+
+          # Only the compose file ships: docker/.env, data/ and .release stay.
+          cp docker/docker-compose.yml "$DOCKER_DIR/docker-compose.yml"
+
+          {
+            echo "image=$IMAGE_REPO:$GITHUB_SHA"
+            echo "previous-image=$PREVIOUS_IMAGE"
+          } >> "$GITHUB_OUTPUT"
+
+      # The container runs as `node` (uid 1000) with every capability dropped,
+      # so the logs/ bind mount (LOG_PATH=logs) must belong to uid 1000. A
+      # one-shot root container of the new image, holding only CHOWN and
+      # FOWNER and no network, fixes the ownership: no sudo on the host, no
+      # world-writable directory. Idempotent; also repairs a 777 logs/ left by
+      # the former bind-mount layout.
+      - name: Give the logs directory to the container user
+        env:
+          BACKEND_IMAGE: ${{ steps.release.outputs.image }}
         run: |
-          REPO_PATH="$HOME/PROD-${{ github.event.repository.name }}"
-          cd "$REPO_PATH/docker"
-          docker-compose -f docker-compose.prod.yml down
-          docker-compose -f docker-compose.prod.yml up -d
+          docker run --rm --network none --user 0:0 \
+            --cap-drop ALL --cap-add CHOWN --cap-add FOWNER \
+            --security-opt no-new-privileges:true \
+            --volume "$HOME/PROD-$REPO_NAME/logs:/app/logs" \
+            --entrypoint /bin/sh \
+            "$BACKEND_IMAGE" -c 'chown -R node:node /app/logs && chmod 0755 /app/logs'
+
+      - name: Start the stateful services
+        env:
+          BACKEND_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+
+          # Never `down` the stack: that would also remove the stateful
+          # services (db, minio). Ensure they are up (idempotent: no-op when
+          # already running): db must be ready before migrations, minio and its
+          # buckets (minio-init, `mc mb --ignore-existing`) for the app's S3
+          # storage, since the final `website` start uses --no-deps.
+          docker compose -f docker-compose.yml up -d db minio minio-init
+
+      - name: Wait for PostgreSQL
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+
+          # Over TCP: on a fresh volume the image first runs a socket-only
+          # temporary server for its init scripts, which a socket probe accepts.
+          ATTEMPTS=0
+          until docker compose -f docker-compose.yml exec -T db sh -lc 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'; do
+            ATTEMPTS=$((ATTEMPTS + 1))
+
+            if [ "$ATTEMPTS" -ge 30 ]; then
+              echo "PostgreSQL is not ready after 60s"
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+      # The previous release keeps serving while the new image migrates: keep
+      # migrations backward compatible (expand, then contract in a later
+      # release), they are never reverted by a rollback either.
+      - name: Run backend migrations
+        env:
+          BACKEND_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+          docker compose -f docker-compose.yml run --rm migrate
+
+      # Recreates `website` on the new image (the image reference changed).
+      - name: Start the new release
+        env:
+          BACKEND_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+          docker compose -f docker-compose.yml up -d --no-deps website
+
+      # The container healthcheck probes liveness; readiness also checks the
+      # database. Both must pass before the deploy counts as done.
+      - name: Smoke test the new release
+        env:
+          BACKEND_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+
+          STATUS=starting
+          for _ in $(seq 1 36); do
+            CONTAINER="$(docker compose -f docker-compose.yml ps -q website)"
+            STATUS="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo starting)"
+            [ "$STATUS" = healthy ] && break
+            # A container that already restarted crashed at boot: no point in
+            # waiting for the full 3 minutes.
+            RESTARTS="$(docker inspect --format '{{.RestartCount}}' "$CONTAINER" 2>/dev/null || echo 0)"
+            if [ "${RESTARTS:-0}" -gt 0 ]; then
+              STATUS="crash-looping ($RESTARTS restarts)"
+              break
+            fi
+            sleep 5
+          done
+          if [ "$STATUS" != healthy ]; then
+            echo "::error::The website container is not healthy (status: $STATUS)."
+            docker compose -f docker-compose.yml logs --tail 80 website
+            exit 1
+          fi
+
+          RUNNING_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$CONTAINER")"
+          if [ "$RUNNING_IMAGE" != "$BACKEND_IMAGE" ]; then
+            echo "::error::The website container runs $RUNNING_IMAGE instead of $BACKEND_IMAGE."
+            exit 1
+          fi
+
+          docker compose -f docker-compose.yml exec -T website node -e "
+            fetch('http://localhost:' + (process.env.PORT || 4001) + '/api/health/ready')
+              .then((res) => { console.log('GET /api/health/ready ->', res.status); process.exit(res.ok ? 0 : 1); })
+              .catch((error) => { console.error(error.message); process.exit(1); });
+          "
+
+      # From now on this image is the release a later deploy rolls back to.
+      # Operators reuse the file: `docker compose --env-file .env --env-file
+      # .release …` (docker/README.md).
+      - name: Record the running release
+        env:
+          BACKEND_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          DOCKER_DIR="$HOME/PROD-$REPO_NAME/docker"
+          # .release also names the shop image: rewrite only this line.
+          { grep -v '^BACKEND_IMAGE=' "$DOCKER_DIR/.release" 2> /dev/null || true
+            printf 'BACKEND_IMAGE=%s\n' "$BACKEND_IMAGE"; } > "$DOCKER_DIR/.release.tmp"
+          mv "$DOCKER_DIR/.release.tmp" "$DOCKER_DIR/.release"
+          rm -f "$DOCKER_DIR/docker-compose.previous.yml"
+
+      # One-time migration from the former single-container deploy
+      # (docker-compose.prod.yml, container `websiteGazmatek`): the new
+      # `website` container answers on the same alias, so the old one is
+      # removed once the new release is healthy. No-op afterwards.
+      - name: Retire the legacy container
+        run: |
+          if docker container inspect websiteGazmatek > /dev/null 2>&1; then
+            docker rm -f websiteGazmatek
+            echo "Removed the legacy websiteGazmatek container."
+          fi
+
+      # Any failure after the release was prepared (logs ownership, migration,
+      # unhealthy or unready container), and a run cancelled by hand or by its
+      # timeout, restarts the previous image with the compose file it ran with.
+      # docker/.release still names it. Only `website` is rolled back: db,
+      # minio and minio-init keep running as the new compose file started them.
+      # Migrations already applied are NOT reverted (see above).
+      - name: Roll back to the previous release
+        if: (failure() || cancelled()) && steps.release.outputs.previous-image != ''
+        env:
+          PREVIOUS_IMAGE: ${{ steps.release.outputs.previous-image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+          mv docker-compose.previous.yml docker-compose.yml
+
+          # A failure before the swap (e.g. a migration) leaves the previous
+          # release serving: recreate the container only if it runs another image.
+          CONTAINER="$(docker compose -f docker-compose.yml ps -q website)"
+          RUNNING_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$CONTAINER" 2>/dev/null || true)"
+          if [ "$RUNNING_IMAGE" != "$PREVIOUS_IMAGE" ]; then
+            BACKEND_IMAGE="$PREVIOUS_IMAGE" docker compose -f docker-compose.yml up -d --no-deps --force-recreate website
+          fi
+
+          STATUS=starting
+          for _ in $(seq 1 36); do
+            CONTAINER="$(docker compose -f docker-compose.yml ps -q website)"
+            STATUS="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo starting)"
+            [ "$STATUS" = healthy ] && break
+            sleep 5
+          done
+          if [ "$STATUS" = healthy ]; then
+            echo "::error::Deploy failed: the previous backend release ($PREVIOUS_IMAGE) is serving again. Check the failing step above."
+          else
+            echo "::error::Deploy failed AND the previous release ($PREVIOUS_IMAGE) is not healthy (status: $STATUS). Production needs a manual check now (docker/README.md)."
+          fi
+
+      # Keeps the running image and the previous one (the next rollback
+      # target); removes older releases of this project and its dangling
+      # layers. Housekeeping only: a failure here must not fail a healthy
+      # deploy, it is reported as a warning annotation instead.
+      - name: Prune old backend images
+        if: success()
+        continue-on-error: true
+        env:
+          BACKEND_IMAGE: ${{ steps.release.outputs.image }}
+          PREVIOUS_IMAGE: ${{ steps.release.outputs.previous-image }}
+        run: |
+          IMAGE_REPO="${BACKEND_IMAGE%:*}"
+          docker image ls "$IMAGE_REPO" --format '{{.Tag}}' | while read -r TAG; do
+            case "$IMAGE_REPO:$TAG" in
+              "$BACKEND_IMAGE" | "$PREVIOUS_IMAGE" | "$IMAGE_REPO:<none>") ;;
+              *) docker image rm "$IMAGE_REPO:$TAG" ;;
+            esac
+          done
+          docker image prune --force --filter "label=com.covaltech.backend-image=$IMAGE_REPO"
+
+  build-shop:
+    runs-on: [self-hosted, gazmatek]
+    environment: production
+    timeout-minutes: 40
+    needs: check-changes
+    if: needs.check-changes.outputs.shop-changed == 'true'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node 22.x
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install shop dependencies
+        working-directory: shop
+        run: npm ci
+
+      - name: Typecheck shop
+        working-directory: shop
+        run: npm run typecheck
+
+      # Same pattern as the backend: built on the deploy host, tagged with the
+      # commit, never pushed nor pulled. The admin dashboard bundle embeds the
+      # public API URL, hence the build argument.
+      - name: Build the shop image
+        env:
+          SHOP_PUBLIC_URL: ${{ vars.SHOP_PUBLIC_URL }}
+        run: |
+          if [ -z "$SHOP_PUBLIC_URL" ]; then
+            echo "::error::Set the SHOP_PUBLIC_URL variable of the production environment (e.g. https://shop-api.gazmatek.com)."
+            exit 1
+          fi
+          IMAGE_REPO="$(printf '%s' "$REPO_NAME" | tr '[:upper:]' '[:lower:]')-shop"
+          docker build \
+            --file shop/Dockerfile \
+            --build-arg "MEDUSA_BACKEND_URL=$SHOP_PUBLIC_URL" \
+            --tag "$IMAGE_REPO:$GITHUB_SHA" \
+            --label "com.covaltech.shop-image=$IMAGE_REPO" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            shop
+
+  # After deploy-backend: both jobs rewrite docker/.release and the compose
+  # file, never at the same time. A skipped backend (unchanged) is fine.
+  deploy-shop:
+    runs-on: [self-hosted, gazmatek]
+    environment: production
+    timeout-minutes: 20
+    needs: [build-shop, deploy-backend]
+    if: >-
+      !cancelled() &&
+      needs.build-shop.result == 'success' &&
+      needs.deploy-backend.result != 'failure'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Prepare the release
+        id: release
+        run: |
+          DOCKER_DIR="$HOME/PROD-$REPO_NAME/docker"
+          IMAGE_REPO="$(printf '%s' "$REPO_NAME" | tr '[:upper:]' '[:lower:]')-shop"
+          if [ ! -f "$DOCKER_DIR/.env" ]; then
+            echo "::error::Missing $DOCKER_DIR/.env (see docker/.env.example, PRODUCTION CHECKLIST)."
+            exit 1
+          fi
+
+          PREVIOUS_IMAGE=""
+          if [ -f "$DOCKER_DIR/.release" ]; then
+            PREVIOUS_IMAGE="$(sed -n 's/^SHOP_IMAGE=//p' "$DOCKER_DIR/.release")"
+          fi
+          if [ -n "$PREVIOUS_IMAGE" ] && ! docker image inspect "$PREVIOUS_IMAGE" > /dev/null 2>&1; then
+            PREVIOUS_IMAGE=""
+          fi
+          [ -n "$PREVIOUS_IMAGE" ] || echo "No previous shop release on this host: a failed deploy cannot be rolled back automatically."
+
+          # Same file as the backend deploy (shared compose); harmless if it
+          # already copied it in this run.
+          cp docker/docker-compose.yml "$DOCKER_DIR/docker-compose.yml"
+
+          {
+            echo "image=$IMAGE_REPO:$GITHUB_SHA"
+            echo "previous-image=$PREVIOUS_IMAGE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Start the stateful services
+        env:
+          SHOP_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+          docker compose -f docker-compose.yml up -d db redis minio minio-init
+
+      # Creates the Medusa database on the first deploy, then applies the
+      # Medusa migrations and link syncs. Like the backend, keep them backward
+      # compatible: the previous release keeps serving meanwhile.
+      - name: Run shop migrations
+        env:
+          SHOP_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+          docker compose -f docker-compose.yml run --rm shop-db-init
+          docker compose -f docker-compose.yml run --rm --no-deps shop-migrate
+
+      - name: Start the new release
+        env:
+          SHOP_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+          docker compose -f docker-compose.yml up -d --no-deps shop shop-worker
+
+      - name: Smoke test the new release
+        env:
+          SHOP_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+          for SERVICE in shop shop-worker; do
+            STATUS=starting
+            for _ in $(seq 1 48); do
+              CONTAINER="$(docker compose -f docker-compose.yml ps -q "$SERVICE")"
+              STATUS="$(docker inspect --format '{{.State.Health.Status}}' "$CONTAINER" 2>/dev/null || echo starting)"
+              [ "$STATUS" = healthy ] && break
+              RESTARTS="$(docker inspect --format '{{.RestartCount}}' "$CONTAINER" 2>/dev/null || echo 0)"
+              if [ "${RESTARTS:-0}" -gt 0 ]; then
+                STATUS="crash-looping ($RESTARTS restarts)"
+                break
+              fi
+              sleep 5
+            done
+            if [ "$STATUS" != healthy ]; then
+              echo "::error::The $SERVICE container is not healthy (status: $STATUS)."
+              docker compose -f docker-compose.yml logs --tail 80 "$SERVICE"
+              exit 1
+            fi
+            RUNNING_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$CONTAINER")"
+            if [ "$RUNNING_IMAGE" != "$SHOP_IMAGE" ]; then
+              echo "::error::$SERVICE runs $RUNNING_IMAGE instead of $SHOP_IMAGE."
+              exit 1
+            fi
+          done
+
+      - name: Record the running release
+        env:
+          SHOP_IMAGE: ${{ steps.release.outputs.image }}
+        run: |
+          DOCKER_DIR="$HOME/PROD-$REPO_NAME/docker"
+          { grep -v '^SHOP_IMAGE=' "$DOCKER_DIR/.release" 2> /dev/null || true
+            printf 'SHOP_IMAGE=%s\n' "$SHOP_IMAGE"; } > "$DOCKER_DIR/.release.tmp"
+          mv "$DOCKER_DIR/.release.tmp" "$DOCKER_DIR/.release"
+
+      # Restarts the previous shop image. Medusa migrations already applied
+      # are not reverted.
+      - name: Roll back to the previous release
+        if: (failure() || cancelled()) && steps.release.outputs.previous-image != ''
+        env:
+          SHOP_IMAGE: ${{ steps.release.outputs.previous-image }}
+        run: |
+          cd "$HOME/PROD-$REPO_NAME/docker"
+          docker compose -f docker-compose.yml up -d --no-deps --force-recreate shop shop-worker
+          echo "::error::Shop deploy failed: the previous release ($SHOP_IMAGE) was restarted. Check the failing step above."
+
+      - name: Prune old shop images
+        if: success()
+        continue-on-error: true
+        env:
+          SHOP_IMAGE: ${{ steps.release.outputs.image }}
+          PREVIOUS_IMAGE: ${{ steps.release.outputs.previous-image }}
+        run: |
+          IMAGE_REPO="${SHOP_IMAGE%:*}"
+          docker image ls "$IMAGE_REPO" --format '{{.Tag}}' | while read -r TAG; do
+            case "$IMAGE_REPO:$TAG" in
+              "$SHOP_IMAGE" | "$PREVIOUS_IMAGE" | "$IMAGE_REPO:<none>") ;;
+              *) docker image rm "$IMAGE_REPO:$TAG" ;;
+            esac
+          done
+          docker image prune --force --filter "label=com.covaltech.shop-image=$IMAGE_REPO"
 
   deploy-frontend:
     runs-on: [self-hosted, gazmatek]
-    needs: build-frontend
-    if: needs.build-frontend.result == 'success'
+    environment: production
+    timeout-minutes: 10
+    # After the backend, so the smoke test never hits a container mid-restart.
+    # Never ships a frontend against a backend of the same push that failed to
+    # build or deploy (a skipped backend, i.e. unchanged, is fine).
+    needs: [build-frontend, build-backend, deploy-backend]
+    if: >-
+      !cancelled() &&
+      needs.build-frontend.result == 'success' &&
+      needs.build-backend.result != 'failure' &&
+      needs.deploy-backend.result != 'failure'
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Create directory for downloaded artifact
-        run: mkdir -p frontend-build
-
-      - name: Create build directory in PROD
+      - name: Check the staged build
         run: |
-          REPO_PATH="$HOME/PROD-${{ github.event.repository.name }}"
-          mkdir -p "$REPO_PATH/build"
+          STAGING="$HOME/PROD-$REPO_NAME.staging/frontend-build"
+          if [ ! -f "$STAGING/index.html" ]; then
+            echo "::error::The staged frontend build has no index.html: nothing was published."
+            exit 1
+          fi
 
-      - name: Copy frontend build from shared directory
+      - name: Keep the current build for rollback
+        id: backup
         run: |
-          REPO_PATH="$HOME/PROD-${{ github.event.repository.name }}"
-          # "dir/." so .vite/manifest.json is carried over (see build-frontend)
-          cp -R /tmp/shared/PROD/${{ github.event.repository.name }}/frontend-build/. "$REPO_PATH/build"
+          REPO_PATH="$HOME/PROD-$REPO_NAME"
+          rm -rf "$REPO_PATH/build.previous"
+          if [ -f "$REPO_PATH/build/index.html" ]; then
+            cp -R "$REPO_PATH/build" "$REPO_PATH/build.previous"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # In place: build/ is bind-mounted into the website container, a replaced
+      # directory would keep serving the old one. Order matters so no visitor
+      # ever gets a page whose assets are missing:
+      # 1. every file but the HTML documents (hashed assets, manifests): the
+      #    pages served so far do not reference them yet;
+      # 2. the HTML documents, each through an atomic rename: from here on,
+      #    visitors load the new build;
+      # 3. files that belong neither to this build nor to the previous one are
+      #    deleted. The previous release's chunks stay, so a tab opened before
+      #    the deploy can still lazy-load its routes. The lists of files live
+      #    in .frontend-files (running build) and .frontend-files.new (this one).
+      - name: Publish the frontend build
+        run: |
+          REPO_PATH="$HOME/PROD-$REPO_NAME"
+          STAGING="$HOME/PROD-$REPO_NAME.staging/frontend-build"
+          BUILD="$REPO_PATH/build"
+          mkdir -p "$BUILD"
+          (cd "$STAGING" && find . -type f | LC_ALL=C sort) > "$REPO_PATH/.frontend-files.new"
+
+          tar -C "$STAGING" --exclude='*.html' -cf - . | tar -C "$BUILD" -xf -
+
+          (cd "$STAGING" && find . -type f -name '*.html') | while IFS= read -r FILE; do
+            mkdir -p "$(dirname "$BUILD/$FILE")"
+            cp "$STAGING/$FILE" "$BUILD/$FILE.tmp"
+            mv -f "$BUILD/$FILE.tmp" "$BUILD/$FILE"
+          done
+
+          # Without the list of the running build (first deploy with this
+          # logic), keep everything once rather than delete what may be in use.
+          if [ -f "$REPO_PATH/.frontend-files" ]; then
+            KEEP="$(mktemp)"
+            LC_ALL=C sort -u "$REPO_PATH/.frontend-files.new" "$REPO_PATH/.frontend-files" > "$KEEP"
+            (cd "$BUILD" && find . -type f | LC_ALL=C sort) | LC_ALL=C comm -23 - "$KEEP" \
+              | while IFS= read -r FILE; do rm -f "$BUILD/$FILE"; done
+            rm -f "$KEEP"
+            find "$BUILD" -mindepth 1 -type d -empty -delete
+          fi
+
+      # The backend serves build/: the home page must answer 200 through it.
+      - name: Smoke test the new build
+        run: |
+          REPO_PATH="$HOME/PROD-$REPO_NAME"
+          COMPOSE_FILE="$REPO_PATH/docker/docker-compose.yml"
+          test -f "$REPO_PATH/build/index.html"
+
+          cd "$REPO_PATH/docker"
+          if [ -z "$(docker compose -f "$COMPOSE_FILE" ps -q website)" ]; then
+            echo "The backend is not running yet: skipping the HTTP check."
+            exit 0
+          fi
+          docker compose -f "$COMPOSE_FILE" exec -T website node -e "
+            fetch('http://localhost:' + (process.env.PORT || 4001) + '/')
+              .then((res) => { console.log('GET / ->', res.status); process.exit(res.ok ? 0 : 1); })
+              .catch((error) => { console.error(error.message); process.exit(1); });
+          "
+
+      # The base of the next deploy's change detection (check-changes), and
+      # the file list the next publish keeps for tabs still on this build.
+      - name: Record the deployed build
+        run: |
+          REPO_PATH="$HOME/PROD-$REPO_NAME"
+          printf 'FRONTEND_SHA=%s\n' "$GITHUB_SHA" > "$REPO_PATH/.frontend-release"
+          mv -f "$REPO_PATH/.frontend-files.new" "$REPO_PATH/.frontend-files"
+
+      # Restores the files IN PLACE: build/ is bind-mounted into the website
+      # container, and a replaced directory (rm + mv) would leave the container
+      # serving the deleted one until it is recreated. Also runs when the job
+      # is cancelled (by hand or by its timeout) mid-publish.
+      - name: Roll back to the previous build
+        if: (failure() || cancelled()) && steps.backup.outputs.available == 'true'
+        run: |
+          REPO_PATH="$HOME/PROD-$REPO_NAME"
+          find "$REPO_PATH/build" -mindepth 1 -delete
+          cp -R "$REPO_PATH/build.previous"/. "$REPO_PATH/build"/
+          rm -rf "$REPO_PATH/build.previous" "$REPO_PATH/.frontend-files.new"
+          echo "::error::Deploy failed: the previous frontend build was restored."
 
   cleanup:
     runs-on: [self-hosted, gazmatek]
+    timeout-minutes: 5
     needs:
       - deploy-backend
+      - deploy-shop
       - deploy-frontend
     if: always()
     steps:
-      - name: Cleanup shared directory
-        run: |
-          echo "Cleaning up shared directory..."
-          rm -rf /tmp/shared/PROD/${{ github.event.repository.name }}/*
-          echo "Cleanup complete."
+      - name: Remove the staged build
+        run: rm -rf "$HOME/PROD-$REPO_NAME.staging"
